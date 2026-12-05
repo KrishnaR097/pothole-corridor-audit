@@ -53,38 +53,28 @@
     video { width: 100%; max-height: 440px; border-radius: 10px; background: #000; margin-top: 10px; }
     .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
 
-    /* Admin 3-Line Menu Drawer */
-    .adm-menu-wrap { position: relative; margin-bottom: 16px; }
-    .hamburger-btn {
-      background: var(--navy) !important; color: #fff !important;
-      padding: 10px 16px !important; border-radius: 8px !important;
-      font-weight: 700 !important; display: inline-flex; align-items: center; gap: 8px;
+    /* Horizontal option bar in Admin Dashboard */
+    .adm-nav-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
     }
-    .adm-drawer {
-      background: #091d3a; border: 2px solid #2563eb; border-radius: 14px;
-      padding: 12px; margin-top: 10px; max-width: 315px; color: #fff;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    .adm-opt-btn {
+      background: #ffffff !important; color: var(--navy) !important;
+      border: 1px solid #cbd5e1 !important; border-radius: 10px !important;
+      padding: 10px 16px !important; font-weight: 700 !important; font-size: 13px !important;
     }
-    .drawer-top {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.16);
-      font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
+    .adm-opt-btn.active {
+      background: var(--navy) !important; color: #ffffff !important;
+      border-color: var(--navy) !important;
     }
-    .drawer-box {
-      background: #1d5fd6; border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    .plots-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px; margin-top: 12px;
     }
-    .drawer-box:last-child { margin-bottom: 0; }
-    .drawer-box-hdr {
-      width: 100%; background: transparent !important; color: #e2e8f0 !important;
-      padding: 4px 4px 8px 4px !important; font-size: 13px; font-weight: 600;
-      display: flex; justify-content: space-between; align-items: center; text-align: left;
+    .plot-box {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
     }
-    .drawer-item-btn {
-      width: 100%; background: #ffffff !important; color: #0f172a !important;
-      border-radius: 8px !important; padding: 9px 12px !important; margin-top: 6px;
-      text-align: left !important; font-weight: 600 !important; font-size: 13px !important;
-    }
-    .drawer-item-btn.active { outline: 2px solid #0f2444; background: #eff6ff !important; }
+    .plot-box h3 { margin: 0 0 10px; font-size: 15px; color: var(--navy); }
+    canvas { width: 100%; height: 280px; display: block; }
   </style>
 </head>
 <body>
@@ -187,48 +177,13 @@
       </div>
     </div>
 
-    <!-- ADMIN DASHBOARD WITH 3-LINE MENU DRAWER -->
+    <!-- ADMIN DASHBOARD WITH DIRECT HORIZONTAL OPTION BUTTONS -->
     <div id="adminPortalSection" class="hidden">
-      <div class="adm-menu-wrap">
-        <button type="button" id="admMenuBtn" class="hamburger-btn">&#9776; Menu</button>
-        <div id="admDrawer" class="adm-drawer" style="display:none;">
-          <div class="drawer-top">
-            <span>ADMIN MENU</span>
-            <button type="button" id="admDrawerClose" class="ghost" style="padding:3px 8px;font-size:12px">&#10005;</button>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" id="admNav_command" class="drawer-item-btn active" data-section="command">&#8226; Admin Command &amp; Tickets</button>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" data-target="box_adm_csv">
-              <span>Municipal CSV &amp; Civic Hub</span><span>&#9660;</span>
-            </button>
-            <div id="box_adm_csv">
-              <button type="button" id="admNav_csv" class="drawer-item-btn" data-section="csv">&#8226; Pothole Table &amp; CSV Export</button>
-            </div>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" data-target="box_adm_ana">
-              <span>Map, Pie &amp; Safety Analytics</span><span>&#9660;</span>
-            </button>
-            <div id="box_adm_ana">
-              <button type="button" id="admNav_map" class="drawer-item-btn" data-section="map">&#8226; Google Maps Route View</button>
-              <button type="button" id="admNav_pie" class="drawer-item-btn" data-section="pie">&#8226; Severity Pie &amp; Road Graphs</button>
-            </div>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" data-target="box_adm_cmp">
-              <span>Complaint Section</span><span>&#9660;</span>
-            </button>
-            <div id="box_adm_cmp">
-              <button type="button" id="admNav_complaints" class="drawer-item-btn" data-section="complaints">&#8226; Raised Route Complaints</button>
-            </div>
-          </div>
-        </div>
+      <div class="adm-nav-bar">
+        <button type="button" id="optBtn_command" class="adm-opt-btn active" onclick="showAdminSection('command')">Admin Command</button>
+        <button type="button" id="optBtn_csv" class="adm-opt-btn" onclick="showAdminSection('csv')">Pothole Table &amp; CSV Export</button>
+        <button type="button" id="optBtn_analytics" class="adm-opt-btn" onclick="showAdminSection('analytics')">Google Maps &amp; Severity Charts</button>
+        <button type="button" id="optBtn_complaints" class="adm-opt-btn" onclick="showAdminSection('complaints')">Raised Route Complaints</button>
       </div>
 
       <!-- 1. ADMIN COMMAND & TICKETS VIEW -->
@@ -288,22 +243,31 @@
         </div>
       </div>
 
-      <!-- 3. MAP, PIE & SAFETY ANALYTICS VIEW -->
+      <!-- 3. GOOGLE MAPS & SEVERITY CHARTS VIEW -->
       <div id="admView_analytics" class="card hidden">
-        <div id="adm_map_panel">
-          <h2>Google Maps Route View</h2>
-          <p id="adm_map_label" class="msg" style="color:var(--muted)">Select or audit a route to view on Google Maps.</p>
-          <iframe id="adm_gmaps_frame" width="100%" height="380" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+        <h2>Severity Pie &amp; Road Graphs</h2>
+        <div class="kpis" style="margin-top:10px">
+          <div class="kpi"><div>Severe</div><div class="val" id="adm_p_sev" style="color:#dc2626">0</div></div>
+          <div class="kpi"><div>Moderate</div><div class="val" id="adm_p_mod" style="color:#d97706">0</div></div>
+          <div class="kpi"><div>Mild</div><div class="val" id="adm_p_mild" style="color:#16a34a">0</div></div>
+          <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="adm_p_depth">0.0</div></div>
         </div>
 
-        <div id="adm_pie_panel" style="margin-top:20px;">
-          <h2>Severity Pie &amp; Road Graphs</h2>
-          <div class="kpis" style="margin-top:10px">
-            <div class="kpi"><div>Severe</div><div class="val" id="adm_p_sev" style="color:#dc2626">0</div></div>
-            <div class="kpi"><div>Moderate</div><div class="val" id="adm_p_mod" style="color:#d97706">0</div></div>
-            <div class="kpi"><div>Mild</div><div class="val" id="adm_p_mild" style="color:#16a34a">0</div></div>
-            <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="adm_p_depth">0.0</div></div>
+        <div class="plots-grid">
+          <div class="plot-box">
+            <h3>Pothole Severity Share (Pie Chart)</h3>
+            <canvas id="severityPieCanvas" width="520" height="280"></canvas>
           </div>
+          <div class="plot-box">
+            <h3>Severity Score &amp; Depth Along Corridor</h3>
+            <canvas id="corridorBarCanvas" width="520" height="280"></canvas>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;">
+          <h3>Google Maps Route View</h3>
+          <p id="adm_map_label" class="msg" style="color:var(--muted)">Select or audit a route to view on Google Maps.</p>
+          <iframe id="adm_gmaps_frame" width="100%" height="360" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
         </div>
       </div>
 
@@ -344,6 +308,7 @@ const I18N = {
 };
 
 let currentUser = null;
+let latestAuditPayload = null;
 const COLS = ["ID","Severity","Severity Score","Depth (cm)","Width (cm)","Length (cm)","Distance (m)","Latitude","Longitude","In Ego Lane","Source Video","Timestamp"];
 
 function applyLang() {
@@ -361,94 +326,132 @@ function authHeaders() {
   return tok ? { "Authorization": "Bearer " + tok } : {};
 }
 
-function setAdminDrawerOpen(open) {
-  const drawer = document.getElementById("admDrawer");
-  if (!drawer) return;
-  drawer.style.display = open ? "block" : "none";
+function drawSeverityPie(sev, mod, mild) {
+  const canvas = document.getElementById("severityPieCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const slices = [
+    { label: "Severe", val: Number(sev) || 0, color: "#dc2626" },
+    { label: "Moderate", val: Number(mod) || 0, color: "#d97706" },
+    { label: "Mild", val: Number(mild) || 0, color: "#16a34a" },
+  ];
+  const total = slices.reduce((acc, s) => acc + s.val, 0);
+  const cx = w * 0.34, cy = h * 0.52, r = Math.min(w * 0.24, h * 0.36);
+
+  if (total <= 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.fill();
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText("No Potholes Detected", w * 0.62, cy);
+    return;
+  }
+
+  let startAngle = -Math.PI / 2;
+  slices.forEach((s, idx) => {
+    if (s.val <= 0) return;
+    const sweep = (s.val / total) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
+    ctx.closePath();
+    ctx.fillStyle = s.color;
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    startAngle += sweep;
+
+    const pct = ((s.val / total) * 100).toFixed(1);
+    const ly = 65 + idx * 36;
+    ctx.fillStyle = s.color;
+    ctx.fillRect(w * 0.62, ly - 10, 14, 14);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText(`${s.label}: ${s.val} (${pct}%)`, w * 0.62 + 22, ly + 2);
+  });
 }
 
-function toggleAdminDrawer() {
-  const drawer = document.getElementById("admDrawer");
-  if (!drawer) return;
-  const isOpen = drawer.style.display === "block";
-  drawer.style.display = isOpen ? "none" : "block";
+function drawCorridorBars(records) {
+  const canvas = document.getElementById("corridorBarCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const items = (records || []).slice(0, 10);
+  const padL = 46, padR = 18, padT = 24, padB = 46;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, padT + plotH);
+  ctx.lineTo(padL + plotW, padT + plotH);
+  ctx.stroke();
+
+  if (!items.length) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.fillText("Run an audit to plot pothole severity scores.", padL + 24, padT + plotH / 2);
+    return;
+  }
+
+  const maxScore = Math.max(100, ...items.map(r => Number(r["Severity Score"]) || 0));
+  const step = plotW / items.length;
+  const barW = Math.max(14, Math.min(36, step * 0.55));
+
+  items.forEach((r, i) => {
+    const score = Number(r["Severity Score"]) || 0;
+    const bh = (score / maxScore) * (plotH - 10);
+    const bx = padL + i * step + (step - barW) / 2;
+    const by = padT + plotH - bh;
+    const sev = r["Severity"] || "Mild";
+    ctx.fillStyle = sev === "Severe" ? "#dc2626" : (sev === "Moderate" ? "#d97706" : "#16a34a");
+    ctx.fillRect(bx, by, barW, bh);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "600 11px system-ui, sans-serif";
+    ctx.fillText(String(score), bx + 2, by - 4);
+    ctx.fillStyle = "#475569";
+    ctx.fillText(String(r["ID"] || `#${i + 1}`).replace("PH-", "#"), bx, padT + plotH + 16);
+  });
+
+  ctx.fillStyle = "#475569";
+  ctx.font = "600 11px system-ui, sans-serif";
+  ctx.fillText("Score", 6, padT + 8);
+  ctx.fillText("Pothole ID", padL + plotW / 2 - 26, h - 6);
 }
 
 function showAdminSection(sec) {
   const views = {
     command: "admView_command",
     csv: "admView_csv",
-    map: "admView_analytics",
-    pie: "admView_analytics",
+    analytics: "admView_analytics",
     complaints: "admView_complaints",
   };
-  const targetView = views[sec] || "admView_command";
-  for (const vid of ["admView_command", "admView_csv", "admView_analytics", "admView_complaints"]) {
+  const target = views[sec] || "admView_command";
+  for (const [k, vid] of Object.entries(views)) {
     const el = document.getElementById(vid);
-    if (el) el.classList.toggle("hidden", vid !== targetView);
+    const btn = document.getElementById("optBtn_" + k);
+    if (el) el.classList.toggle("hidden", vid !== target);
+    if (btn) btn.classList.toggle("active", k === sec);
   }
-  if (sec === "map") {
-    document.getElementById("adm_map_panel").classList.remove("hidden");
-    document.getElementById("adm_pie_panel").classList.add("hidden");
-  } else if (sec === "pie") {
-    document.getElementById("adm_map_panel").classList.add("hidden");
-    document.getElementById("adm_pie_panel").classList.remove("hidden");
-  } else if (targetView === "admView_analytics") {
-    document.getElementById("adm_map_panel").classList.remove("hidden");
-    document.getElementById("adm_pie_panel").classList.remove("hidden");
+  if (sec === "analytics") {
+    const d = latestAuditPayload || {};
+    drawSeverityPie(d.severe || 0, d.moderate || 0, d.mild || 0);
+    drawCorridorBars(d.records || []);
   }
-  for (const [k, btnId] of Object.entries({
-    command: "admNav_command",
-    csv: "admNav_csv",
-    map: "admNav_map",
-    pie: "admNav_pie",
-    complaints: "admNav_complaints",
-  })) {
-    const b = document.getElementById(btnId);
-    if (b) b.classList.toggle("active", k === sec);
+  if (sec === "complaints" || sec === "command") {
+    loadComplaints();
   }
-  setAdminDrawerOpen(false);
-}
-
-function initAdminDrawerControls() {
-  const menuBtn = document.getElementById("admMenuBtn");
-  const closeBtn = document.getElementById("admDrawerClose");
-  if (menuBtn && !menuBtn.dataset.bound) {
-    menuBtn.dataset.bound = "1";
-    menuBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleAdminDrawer();
-    });
-  }
-  if (closeBtn && !closeBtn.dataset.bound) {
-    closeBtn.dataset.bound = "1";
-    closeBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setAdminDrawerOpen(false);
-    });
-  }
-  document.querySelectorAll(".drawer-box-hdr").forEach((hdr) => {
-    if (hdr.dataset.bound) return;
-    hdr.dataset.bound = "1";
-    hdr.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const targetId = hdr.getAttribute("data-target");
-      const box = document.getElementById(targetId);
-      if (box) box.classList.toggle("hidden");
-    });
-  });
-  document.querySelectorAll(".drawer-item-btn").forEach((btn) => {
-    if (btn.dataset.bound) return;
-    btn.dataset.bound = "1";
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      showAdminSection(btn.getAttribute("data-section"));
-    });
-  });
 }
 
 async function doLogin(mode) {
@@ -489,7 +492,6 @@ function logout() {
   localStorage.removeItem("audit_token");
   document.cookie = "audit_session=; Max-Age=0; path=/";
   currentUser = null;
-  setAdminDrawerOpen(false);
   document.getElementById("userPortalSection").classList.add("hidden");
   document.getElementById("adminPortalSection").classList.add("hidden");
   document.getElementById("authSection").classList.remove("hidden");
@@ -498,7 +500,6 @@ function logout() {
 }
 
 async function checkSession() {
-  initAdminDrawerControls();
   const res = await fetch("/api/me", { headers: authHeaders() });
   const data = await res.json();
   if (!data.authenticated) return;
@@ -513,7 +514,6 @@ async function checkSession() {
   if (data.role === "admin") {
     document.getElementById("userPortalSection").classList.add("hidden");
     document.getElementById("adminPortalSection").classList.remove("hidden");
-    setAdminDrawerOpen(false);
     showAdminSection("command");
     await loadLatestAudit();
     await loadComplaints();
@@ -526,6 +526,7 @@ async function checkSession() {
 }
 
 function renderAuditData(d) {
+  latestAuditPayload = d || {};
   document.getElementById("k_total").textContent = d.total_potholes || 0;
   document.getElementById("k_severe").textContent = d.severe || 0;
   document.getElementById("k_mod").textContent = d.moderate || 0;
@@ -539,6 +540,10 @@ function renderAuditData(d) {
   document.getElementById("adm_p_mod").textContent = d.moderate || 0;
   document.getElementById("adm_p_mild").textContent = d.mild || 0;
   document.getElementById("adm_p_depth").textContent = d.avg_depth_cm ?? "0.0";
+
+  const recs = d.records || [];
+  drawSeverityPie(d.severe || 0, d.moderate || 0, d.mild || 0);
+  drawCorridorBars(recs);
 
   if (d.route_name) {
     document.getElementById("cmp_route").value = d.route_name;
@@ -556,7 +561,6 @@ function renderAuditData(d) {
   }
 
   document.getElementById("records_head").innerHTML = COLS.map(c => `<th>${c}</th>`).join("");
-  const recs = d.records || [];
   document.getElementById("records_body").innerHTML = recs.length
     ? recs.map(r => `<tr>${COLS.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="${COLS.length}">No pothole records yet.</td></tr>`;
