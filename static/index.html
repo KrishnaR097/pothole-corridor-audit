@@ -250,21 +250,7 @@
         <div class="field"><label>Notes</label><input id="cmp_notes" placeholder="many potholes" /></div>
         <button class="primary" onclick="raiseComplaint()">Raise Complaint With Latest Audit Records</button>
         <div id="cmp_msg" class="msg"></div>
-
-        <div id="raised_files_summary" style="margin-top:16px; margin-bottom:12px; font-size:13.5px;"></div>
-        <div class="row" style="align-items:end;">
-          <div class="field" style="margin-bottom:0;">
-            <label>Raised Complaint Files (By Route Name)</label>
-            <select id="complaintSelect"></select>
-          </div>
-          <div>
-            <button type="button" onclick="inspectSelectedComplaint()">Inspect Selected Complaint</button>
-          </div>
-        </div>
-
-        <div id="inspectedComplaintBox" class="hidden" style="margin-top:16px;"></div>
       </div>
-    </div>
 
     <!-- ADMIN DASHBOARD (CLEAN COMMAND CENTER WITHOUT USER TABS) -->
     <div id="adminPortalSection" class="hidden">
@@ -559,10 +545,7 @@ async function raiseComplaint() {
   msg.textContent = res.ok ? `Complaint saved for route "${data.complaint.route_name}" (${data.complaint.record_count} records).` : (data.detail || "Failed");
   if (res.ok) {
     await loadComplaints();
-    if (data.complaint && data.complaint.slug) {
-      document.getElementById("complaintSelect").value = data.complaint.slug;
-      inspectSelectedComplaint();
-    }
+
   }
 }
 
@@ -694,22 +677,6 @@ async function loadComplaints() {
   const data = await res.json();
   const list = data.complaints || [];
   cachedComplaints = list;
-
-  const listSummary = document.getElementById("raised_files_summary");
-  const sel = document.getElementById("complaintSelect");
-  if (listSummary && sel) {
-    const prevVal = sel.value;
-    if (!list.length) {
-      listSummary.innerHTML = "<strong>📂 Raised Complaint Files:</strong> No complaints raised yet.";
-      sel.innerHTML = `<option value="">No raised complaints yet</option>`;
-    } else {
-      listSummary.innerHTML = `<strong>📂 Raised Complaint Files (Click / Select Below to Inspect)</strong><ul class="coords-list">` +
-        list.map(c => `<li><strong>${c.route_name} [${c.slug}]</strong></li>`).join("") + `</ul>`;
-      sel.innerHTML = list.map(c => `<option value="${c.slug}">${c.route_name} [${c.slug}]</option>`).join("");
-      if (prevVal && list.some(c => c.slug === prevVal)) sel.value = prevVal;
-      inspectSelectedComplaint();
-    }
-  }
 
   if (data.role === "admin") {
     document.getElementById("adm_total").textContent = list.length;
