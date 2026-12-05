@@ -44,7 +44,6 @@
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 
-    /* Top KPI cards matching reference layout */
     .kpi-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi-card-left {
       background: #ffffff; border: 1px solid var(--border); border-left: 5px solid #1d4ed8;
@@ -57,7 +56,6 @@
     .kpi { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
     .kpi .val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 4px; }
 
-    /* Direct horizontal navigation options */
     .nav-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .opt-btn {
       background: #ffffff !important; color: var(--navy) !important;
@@ -105,7 +103,7 @@
   <header>
     <div>
       <h1 id="t_title">AI-Based Pothole Detection and Severity Mapping for Smart Cities</h1>
-      <p id="t_subtitle">Route Validation • Google Maps Route &amp; Distance • Severity Pie &amp; Safety Analytics • Route Complaint Archive</p>
+      <p id="t_subtitle">Route Validation • Google Maps Route &amp; Distance • Severity Pie &amp; Safety Analytics • Complaint Section</p>
     </div>
     <div class="controls">
       <select id="langSelect" onchange="applyLang()">
@@ -169,7 +167,7 @@
         <button type="button" id="uOpt_csv" class="opt-btn" onclick="showUserSection('csv')">Pothole Table &amp; CSV Export</button>
         <button type="button" id="uOpt_map" class="opt-btn" onclick="showUserSection('map')">Google Maps Route View</button>
         <button type="button" id="uOpt_pie" class="opt-btn" onclick="showUserSection('pie')">Severity Pie &amp; Road Graphs</button>
-        <button type="button" id="uOpt_complaints" class="opt-btn" onclick="showUserSection('complaints')">Raised Route Complaints</button>
+        <button type="button" id="uOpt_complaints" class="opt-btn" onclick="showUserSection('complaints')">Complaint Section</button>
       </div>
 
       <!-- 1. 3D VIDEO AUDIT & PLAYER -->
@@ -196,10 +194,6 @@
         </div>
         <button class="primary" onclick="runAudit()">Run AI Pothole Audit &amp; Safety Analysis</button>
         <div id="audit_status" class="msg"></div>
-        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
-          <button type="button" id="raiseComplaintStudioBtn" class="secondary" onclick="raiseComplaintFromStudio()">Raise Complaint</button>
-        </div>
-        <div id="studio_cmp_msg" class="msg"></div>
 
         <div id="video_result_wrap" class="hidden">
           <h3 style="margin:16px 0 6px;">Annotated Output Video (Playable &amp; Downloadable)</h3>
@@ -245,21 +239,20 @@
         <img id="u_analytics_chart_img" class="chart-img" src="/outputs/road_safety_analytics.png" alt="Severity Pie & Road Graphs" />
       </div>
 
-      <!-- 5. RAISED ROUTE COMPLAINTS -->
+      <!-- 5. COMPLAINT SECTION (ONLY THE REQUESTED CONTROLS) -->
       <div id="uSec_complaints" class="card hidden">
         <h2>Complaint Section — Raised Route Files</h2>
-        <div class="row" style="margin-bottom:12px;">
+        <div class="row">
           <div class="field"><label>Route Name</label><input id="cmp_route" placeholder="e.g., rvce to kengeri" /></div>
           <div class="field"><label>Ward / Zone</label><input id="cmp_ward" value="General Ward" /></div>
           <div class="field"><label>Distance (km)</label><input id="cmp_km" type="number" step="0.1" value="2.5" /></div>
         </div>
-        <div class="field"><label>Notes</label><input id="cmp_notes" placeholder="Optional hazard notes" /></div>
+        <div class="field"><label>Notes</label><input id="cmp_notes" placeholder="many potholes" /></div>
         <button class="primary" onclick="raiseComplaint()">Raise Complaint With Latest Audit Records</button>
         <div id="cmp_msg" class="msg"></div>
 
-        <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
-        <div id="raised_files_summary" style="margin-bottom:10px; font-size:13.5px;"></div>
-        <div class="row" style="align-items:end; margin-bottom:14px;">
+        <div id="raised_files_summary" style="margin-top:16px; margin-bottom:12px; font-size:13.5px;"></div>
+        <div class="row" style="align-items:end;">
           <div class="field" style="margin-bottom:0;">
             <label>Raised Complaint Files (By Route Name)</label>
             <select id="complaintSelect"></select>
@@ -269,7 +262,7 @@
           </div>
         </div>
 
-        <div id="inspectedComplaintBox" class="hidden"></div>
+        <div id="inspectedComplaintBox" class="hidden" style="margin-top:16px;"></div>
       </div>
     </div>
 
@@ -324,7 +317,7 @@
 const I18N = {
   en: {
     title: "AI-Based Pothole Detection and Severity Mapping for Smart Cities",
-    sub: "Route Validation • Google Maps Route & Distance • Severity Pie & Safety Analytics • Route Complaint Archive",
+    sub: "Route Validation • Google Maps Route & Distance • Severity Pie & Safety Analytics • Complaint Section",
     userLogin: "User Login",
     adminLogin: "Admin Login",
     userBtn: "Sign in as User",
@@ -710,7 +703,7 @@ async function loadComplaints() {
       listSummary.innerHTML = "<strong>📂 Raised Complaint Files:</strong> No complaints raised yet.";
       sel.innerHTML = `<option value="">No raised complaints yet</option>`;
     } else {
-      listSummary.innerHTML = `<strong>📂 Raised Complaint Files (Click / Select Below to Inspect)</strong><ul>` +
+      listSummary.innerHTML = `<strong>📂 Raised Complaint Files (Click / Select Below to Inspect)</strong><ul class="coords-list">` +
         list.map(c => `<li><strong>${c.route_name} [${c.slug}]</strong></li>`).join("") + `</ul>`;
       sel.innerHTML = list.map(c => `<option value="${c.slug}">${c.route_name} [${c.slug}]</option>`).join("");
       if (prevVal && list.some(c => c.slug === prevVal)) sel.value = prevVal;
