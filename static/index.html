@@ -288,6 +288,20 @@
         <div id="admin_complaints_list"></div>
 
         <hr style="margin:20px 0; border:none; border-top:1px solid #fed7aa;" />
+        <h3>Complaint Section — Raised Route Files</h3>
+        <div id="adm_raised_files_summary" style="margin-bottom:10px; font-size:13.5px;"></div>
+        <div class="row" style="align-items:end; margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Raised Complaint Files (By Route Name)</label>
+            <select id="admComplaintSelect"></select>
+          </div>
+          <div>
+            <button type="button" class="admin-btn" onclick="inspectAdminSelectedComplaint()">Inspect Selected Complaint</button>
+          </div>
+        </div>
+        <div id="admInspectedComplaintBox" class="hidden" style="margin-bottom:16px;"></div>
+
+        <hr style="margin:20px 0; border:none; border-top:1px solid #fed7aa;" />
         <h3>Registered Portal Accounts</h3>
         <div style="overflow-x:auto">
           <table>
