@@ -117,7 +117,6 @@
   </header>
 
   <div class="container">
-    <!-- LOGIN SECTION -->
     <div id="authSection">
       <div class="auth-grid">
         <div class="card">
@@ -170,7 +169,6 @@
         <button type="button" id="uOpt_complaints" class="opt-btn" onclick="showUserSection('complaints')">Complaint Section</button>
       </div>
 
-      <!-- 1. 3D VIDEO AUDIT & PLAYER -->
       <div id="uSec_audit" class="card">
         <h2>Video Inspection &amp; 3D Profiling Studio</h2>
         <div class="row">
@@ -205,7 +203,6 @@
         </div>
       </div>
 
-      <!-- 2. POTHOLE TABLE & CSV EXPORT -->
       <div id="uSec_csv" class="card hidden">
         <h2>Municipal CSV &amp; Civic Hub — Pothole Table &amp; CSV Export</h2>
         <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:10px;"></div>
@@ -218,7 +215,6 @@
         </div>
       </div>
 
-      <!-- 3. GOOGLE MAPS ROUTE VIEW -->
       <div id="uSec_map" class="card hidden">
         <h2>Map, Pie &amp; Safety Analytics — Google Maps Route View</h2>
         <div id="u_map_intel" style="margin-bottom:12px; font-size:13.5px; line-height:1.6;"></div>
@@ -233,13 +229,12 @@
         </div>
       </div>
 
-      <!-- 4. SEVERITY PIE & ROAD GRAPHS -->
       <div id="uSec_pie" class="card hidden">
         <h2>Severity Pie Chart, 55 km/h Corridor Risk &amp; Dimension Graphs</h2>
         <img id="u_analytics_chart_img" class="chart-img" src="/outputs/road_safety_analytics.png" alt="Severity Pie & Road Graphs" />
       </div>
 
-      <!-- 5. COMPLAINT SECTION (ONLY THE REQUESTED CONTROLS) -->
+      <!-- USER COMPLAINT SECTION: ONLY THE REQUESTED FORM CONTROLS -->
       <div id="uSec_complaints" class="card hidden">
         <h2>Complaint Section — Raised Route Files</h2>
         <div class="row">
@@ -251,8 +246,9 @@
         <button class="primary" onclick="raiseComplaint()">Raise Complaint With Latest Audit Records</button>
         <div id="cmp_msg" class="msg"></div>
       </div>
+    </div>
 
-    <!-- ADMIN DASHBOARD (CLEAN COMMAND CENTER WITHOUT USER TABS) -->
+    <!-- ADMIN DASHBOARD (COMMAND CENTER + RAISED ROUTE COMPLAINTS INSPECTION) -->
     <div id="adminPortalSection" class="hidden">
       <div class="card admin-card">
         <h2>Admin Command &amp; Contractor Accountability Dashboard</h2>
@@ -424,31 +420,36 @@ function logout() {
 }
 
 async function checkSession() {
-  const res = await fetch("/api/me", { headers: authHeaders() });
-  const data = await res.json();
-  if (!data.authenticated) return;
-  currentUser = data;
-  document.getElementById("authSection").classList.add("hidden");
-  const badge = document.getElementById("sessionBadge");
-  badge.textContent = `${data.username} (${data.role.toUpperCase()})`;
-  badge.className = data.role === "admin" ? "badge admin" : "badge";
-  badge.classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.remove("hidden");
+  try {
+    const res = await fetch("/api/me", { headers: authHeaders() });
+    const data = await res.json();
+    if (!data || !data.authenticated) return;
+    currentUser = data;
+    document.getElementById("authSection").classList.add("hidden");
+    const badge = document.getElementById("sessionBadge");
+    badge.textContent = `${data.username} (${String(data.role || "").toUpperCase()})`;
+    badge.className = data.role === "admin" ? "badge admin" : "badge";
+    badge.classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
 
-  if (data.role === "admin") {
-    document.getElementById("userPortalSection").classList.add("hidden");
-    document.getElementById("adminPortalSection").classList.remove("hidden");
-    await loadComplaints();
-  } else {
-    document.getElementById("adminPortalSection").classList.add("hidden");
-    document.getElementById("userPortalSection").classList.remove("hidden");
-    showUserSection("audit");
-    await loadLatestAudit();
-    await loadComplaints();
+    if (data.role === "admin") {
+      document.getElementById("userPortalSection").classList.add("hidden");
+      document.getElementById("adminPortalSection").classList.remove("hidden");
+      await loadComplaints();
+    } else {
+      document.getElementById("adminPortalSection").classList.add("hidden");
+      document.getElementById("userPortalSection").classList.remove("hidden");
+      showUserSection("audit");
+      await loadLatestAudit();
+      await loadComplaints();
+    }
+  } catch (err) {
+    console.error("Session check error:", err);
   }
 }
 
 function renderAuditData(d) {
+  if (!d) return;
   document.getElementById("k_total").textContent = d.total_potholes || 0;
   document.getElementById("k_sev150").textContent = d.severe_in_150m || 0;
 
@@ -507,8 +508,12 @@ function renderAuditData(d) {
 }
 
 async function loadLatestAudit() {
-  const res = await fetch("/api/latest-audit");
-  if (res.ok) renderAuditData(await res.json());
+  try {
+    const res = await fetch("/api/latest-audit");
+    if (res.ok) renderAuditData(await res.json());
+  } catch (err) {
+    console.error("Latest audit error:", err);
+  }
 }
 
 async function runAudit() {
@@ -557,20 +562,10 @@ async function raiseComplaint() {
   const msg = document.getElementById("cmp_msg");
   msg.style.color = res.ok ? "#16a34a" : "#dc2626";
   msg.textContent = res.ok ? `Complaint saved for route "${data.complaint.route_name}" (${data.complaint.record_count} records).` : (data.detail || "Failed");
-  if (res.ok) {
-    await loadComplaints();
-
-  }
+  if (res.ok) await loadComplaints();
 }
 
-function inspectSelectedComplaint() {
-  const slug = document.getElementById("complaintSelect").value;
-  const box = document.getElementById("inspectedComplaintBox");
-  const c = cachedComplaints.find(x => x.slug === slug);
-  if (!c) {
-    box.classList.add("hidden");
-    return;
-  }
+function renderComplaintDetailsHtml(c) {
   const recs = c.records || [];
   const sev150 = c.severe_in_150m ?? c.severe_count ?? 0;
   const riskBanner = sev150 > 5
@@ -581,12 +576,11 @@ function inspectSelectedComplaint() {
     ? recs.map(r => `<tr>${COLS.map(col => `<td>${r[col] ?? ""}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="${COLS.length}">No saved pothole records.</td></tr>`;
 
-  box.classList.remove("hidden");
-  box.innerHTML = `
-    <div style="border-top:1px solid #cbd5e1; padding-top:14px;">
+  return `
+    <div style="border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; padding:16px;">
       <h3>📁 Raised Complaint Details — ${c.route_name}</h3>
       <ul style="font-size:13.5px; line-height:1.7;">
-        <li><strong>Route Name:</strong> ${c.route_name} | <strong>Route Distance:</strong> ${Number(c.route_distance_km || 0).toFixed(2)} km | <strong>Raised At:</strong> <code>${c.raised_at}</code></li>
+        <li><strong>Route Name:</strong> ${c.route_name} | <strong>Route Distance:</strong> ${Number(c.route_distance_km || 0).toFixed(2)} km | <strong>Raised At:</strong> <code>${c.raised_at || ""}</code></li>
         <li><strong>Saved Route Folder:</strong> <code>${c.saved_folder || ("complaints/" + c.slug)}</code></li>
         <li><strong>Included Sections:</strong>
           <ol style="margin:4px 0 4px 18px;">
@@ -637,6 +631,19 @@ function inspectSelectedComplaint() {
   `;
 }
 
+function inspectAdminSelectedComplaint() {
+  const sel = document.getElementById("admComplaintSelect");
+  const box = document.getElementById("admInspectedComplaintBox");
+  if (!sel || !box) return;
+  const c = cachedComplaints.find(x => x.slug === sel.value);
+  if (!c) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+  box.innerHTML = renderComplaintDetailsHtml(c);
+}
+
 function renderAdminTicketCard(c) {
   const bags = (c.material && c.material.bags_25kg) ?? 0;
   const dlpBadge = c.dlp_repeat_flag ? `<span class="badge dlp">DLP / Repeat Watch (#${c.submission_count || 1})</span>` : "";
@@ -650,7 +657,7 @@ function renderAdminTicketCard(c) {
       <strong>${c.route_name}</strong> — <span class="badge">${c.ward || "General Ward"}</span>
       <span class="badge">${c.status}</span> ${dlpBadge} ${proofBadge}
       <div>Distance: <strong>${c.route_distance_km} km</strong> | Records: <strong>${c.record_count}</strong> | Severe: <strong>${c.severe_count ?? 0}</strong> | Cold-Mix: <strong>${bags} bags</strong></div>
-      <div>Contractor: <code>${c.contractor || "Unassigned"}</code> | Raised by: <code>${c.raised_by}</code> | At: <code>${c.raised_at}</code></div>
+      <div>Contractor: <code>${c.contractor || "Unassigned"}</code> | Raised by: <code>${c.raised_by}</code> | At: <code>${c.raised_at || ""}</code></div>
       ${c.notes ? `<div style="margin-top:4px">Notes: ${c.notes}</div>` : ""}
       ${c.admin_remark ? `<div style="margin-top:4px">Admin Remark: ${c.admin_remark}</div>` : ""}
       ${proof && proof.proof_image_url ? `<div style="margin-top:8px"><img src="${proof.proof_image_url}" alt="After Proof" style="max-width:320px;border-radius:8px;border:1px solid #cbd5e1" /></div>` : ""}
@@ -686,40 +693,62 @@ async function uploadProof(slug) {
 }
 
 async function loadComplaints() {
-  const res = await fetch("/api/complaints", { headers: authHeaders() });
-  if (!res.ok) return;
-  const data = await res.json();
-  const list = data.complaints || [];
-  cachedComplaints = list;
+  try {
+    const res = await fetch("/api/complaints", { headers: authHeaders() });
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = data.complaints || [];
+    cachedComplaints = list;
 
-  if (data.role === "admin") {
-    document.getElementById("adm_total").textContent = list.length;
-    document.getElementById("adm_active").textContent = list.filter(c => c.status !== "Resolved").length;
-    document.getElementById("adm_resolved").textContent = list.filter(c => c.status === "Resolved").length;
-    document.getElementById("adm_dlp").textContent = list.filter(c => c.dlp_repeat_flag).length;
+    if (data.role === "admin") {
+      document.getElementById("adm_total").textContent = list.length;
+      document.getElementById("adm_active").textContent = list.filter(c => c.status !== "Resolved").length;
+      document.getElementById("adm_resolved").textContent = list.filter(c => c.status === "Resolved").length;
+      document.getElementById("adm_dlp").textContent = list.filter(c => c.dlp_repeat_flag).length;
 
-    const wardSel = document.getElementById("adm_ward_filter");
-    const prevWard = wardSel.value || "ALL";
-    const wards = Array.from(new Set(list.map(c => c.ward || "General Ward")));
-    wardSel.innerHTML = `<option value="ALL">All Wards</option>` + wards.map(w => `<option value="${w}">${w}</option>`).join("");
-    if (wards.includes(prevWard)) wardSel.value = prevWard;
+      const wardSel = document.getElementById("adm_ward_filter");
+      const prevWard = wardSel.value || "ALL";
+      const wards = Array.from(new Set(list.map(c => c.ward || "General Ward")));
+      wardSel.innerHTML = `<option value="ALL">All Wards</option>` + wards.map(w => `<option value="${w}">${w}</option>`).join("");
+      if (wards.includes(prevWard)) wardSel.value = prevWard;
 
-    const stFilter = document.getElementById("adm_status_filter").value;
-    const wardFilter = wardSel.value;
-    const minSev = parseInt(document.getElementById("adm_min_severe").value || "0", 10) || 0;
-    const filtered = list.filter(c =>
-      (stFilter === "ALL" || c.status === stFilter) &&
-      (wardFilter === "ALL" || (c.ward || "General Ward") === wardFilter) &&
-      ((c.severe_count ?? 0) >= minSev)
-    );
+      const stFilter = document.getElementById("adm_status_filter").value;
+      const wardFilter = wardSel.value;
+      const minSev = parseInt(document.getElementById("adm_min_severe").value || "0", 10) || 0;
+      const filtered = list.filter(c =>
+        (stFilter === "ALL" || c.status === stFilter) &&
+        (wardFilter === "ALL" || (c.ward || "General Ward") === wardFilter) &&
+        ((c.severe_count ?? 0) >= minSev)
+      );
 
-    document.getElementById("admin_complaints_list").innerHTML = filtered.length
-      ? filtered.map(c => renderAdminTicketCard(c)).join("")
-      : "<p>No complaints match the active filters.</p>";
+      document.getElementById("admin_complaints_list").innerHTML = filtered.length
+        ? filtered.map(c => renderAdminTicketCard(c)).join("")
+        : "<p>No complaints match the active filters.</p>";
 
-    document.getElementById("admin_users_body").innerHTML = (data.users || [])
-      .map(u => `<tr><td><code>${u.username}</code></td><td>${u.role}</td><td>${u.name}</td></tr>`)
-      .join("");
+      const admSummary = document.getElementById("adm_raised_files_summary");
+      const admSel = document.getElementById("admComplaintSelect");
+      const admBox = document.getElementById("admInspectedComplaintBox");
+      if (admSummary && admSel && admBox) {
+        const prevAdmVal = admSel.value;
+        if (!list.length) {
+          admSummary.innerHTML = "<strong>📂 Raised Complaint Files:</strong> No complaints raised yet.";
+          admSel.innerHTML = `<option value="">No raised complaints yet</option>`;
+          admBox.classList.add("hidden");
+        } else {
+          admSummary.innerHTML = `<strong>📂 Raised Complaint Files (Click / Select Below to Inspect)</strong><ul class="coords-list">` +
+            list.map(c => `<li><strong>${c.route_name} [${c.slug}]</strong></li>`).join("") + `</ul>`;
+          admSel.innerHTML = list.map(c => `<option value="${c.slug}">${c.route_name} [${c.slug}]</option>`).join("");
+          if (prevAdmVal && list.some(c => c.slug === prevAdmVal)) admSel.value = prevAdmVal;
+          inspectAdminSelectedComplaint();
+        }
+      }
+
+      document.getElementById("admin_users_body").innerHTML = (data.users || [])
+        .map(u => `<tr><td><code>${u.username}</code></td><td>${u.role}</td><td>${u.name}</td></tr>`)
+        .join("");
+    }
+  } catch (err) {
+    console.error("Load complaints error:", err);
   }
 }
 
