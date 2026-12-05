@@ -53,16 +53,16 @@
     video { width: 100%; max-height: 440px; border-radius: 10px; background: #000; margin-top: 10px; }
     .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
 
-    /* User-only 3-line Menu Drawer */
-    .user-menu-wrap { position: relative; margin-bottom: 16px; }
+    /* Admin 3-Line Menu Drawer */
+    .adm-menu-wrap { position: relative; margin-bottom: 16px; }
     .hamburger-btn {
       background: var(--navy) !important; color: #fff !important;
-      padding: 10px 15px !important; border-radius: 8px !important;
+      padding: 10px 16px !important; border-radius: 8px !important;
       font-weight: 700 !important; display: inline-flex; align-items: center; gap: 8px;
     }
-    .user-drawer {
+    .adm-drawer {
       background: #091d3a; border: 2px solid #2563eb; border-radius: 14px;
-      padding: 12px; margin-top: 10px; max-width: 310px; color: #fff;
+      padding: 12px; margin-top: 10px; max-width: 315px; color: #fff;
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
     }
     .drawer-top {
@@ -137,7 +137,7 @@
       </div>
     </div>
 
-    <!-- USER DASHBOARD (ONLY FOR ROLE === 'user') -->
+    <!-- USER DASHBOARD -->
     <div id="userPortalSection" class="hidden">
       <div class="kpis">
         <div class="kpi"><div>Total Potholes</div><div class="val" id="k_total">0</div></div>
@@ -145,53 +145,6 @@
         <div class="kpi"><div>Moderate</div><div class="val" id="k_mod" style="color:#d97706">0</div></div>
         <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="k_depth">0.0</div></div>
         <div class="kpi"><div>Cold-Mix (25kg Bags)</div><div class="val" id="k_bags" style="color:#0f766e">0</div></div>
-      </div>
-
-      <div class="user-menu-wrap">
-        <button type="button" id="userMenuBtn" class="hamburger-btn" onclick="toggleUserDrawer()">&#9776; Menu</button>
-        <div id="userDrawer" class="user-drawer hidden">
-          <div class="drawer-top">
-            <span>USER MENU</span>
-            <button type="button" class="ghost" style="padding:3px 8px;font-size:12px" onclick="toggleUserDrawer()">&#10005;</button>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" onclick="toggleBox('box_audit')">
-              <span>Video Inspection Studio</span><span id="arr_box_audit">&#9660;</span>
-            </button>
-            <div id="box_audit">
-              <button type="button" id="uNav_audit" class="drawer-item-btn active" onclick="showUserSection('audit')">&#8226; Dashcam Video Audit</button>
-            </div>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" onclick="toggleBox('box_csv')">
-              <span>Municipal CSV &amp; Civic Hub</span><span id="arr_box_csv">&#9660;</span>
-            </button>
-            <div id="box_csv">
-              <button type="button" id="uNav_csv" class="drawer-item-btn" onclick="showUserSection('csv')">&#8226; Pothole Table &amp; CSV Export</button>
-            </div>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" onclick="toggleBox('box_ana')">
-              <span>Map, Pie &amp; Safety Analytics</span><span id="arr_box_ana">&#9660;</span>
-            </button>
-            <div id="box_ana">
-              <button type="button" id="uNav_map" class="drawer-item-btn" onclick="showUserSection('map')">&#8226; Google Maps Route View</button>
-              <button type="button" id="uNav_pie" class="drawer-item-btn" onclick="showUserSection('pie')">&#8226; Severity Pie &amp; Road Graphs</button>
-            </div>
-          </div>
-
-          <div class="drawer-box">
-            <button type="button" class="drawer-box-hdr" onclick="toggleBox('box_cmp')">
-              <span>Complaint Section</span><span id="arr_box_cmp">&#9660;</span>
-            </button>
-            <div id="box_cmp">
-              <button type="button" id="uNav_complaints" class="drawer-item-btn" onclick="showUserSection('complaints')">&#8226; Raised Route Complaints</button>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div id="uSec_audit" class="card">
@@ -220,36 +173,8 @@
         <video id="audit_video" controls class="hidden"></video>
       </div>
 
-      <div id="uSec_csv" class="card hidden">
-        <h2>Pothole Table &amp; CSV Export</h2>
-        <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:8px;"></div>
-        <a id="csv_download_link" href="/outputs/municipal_work_order.csv" download>Download CSV Work Order</a>
-        <div style="overflow-x:auto">
-          <table>
-            <thead><tr id="records_head"></tr></thead>
-            <tbody id="records_body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="uSec_map" class="card hidden">
-        <h2>Google Maps Route View</h2>
-        <p id="u_map_label" class="msg" style="color:var(--muted)">Enter a route name to view the corridor map.</p>
-        <iframe id="u_gmaps_frame" width="100%" height="380" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
-      </div>
-
-      <div id="uSec_pie" class="card hidden">
-        <h2>Severity Pie &amp; Road Graphs</h2>
-        <div class="kpis">
-          <div class="kpi"><div>Severe</div><div class="val" id="u_sev" style="color:#dc2626">0</div></div>
-          <div class="kpi"><div>Moderate</div><div class="val" id="u_mod" style="color:#d97706">0</div></div>
-          <div class="kpi"><div>Mild</div><div class="val" id="u_mild" style="color:#16a34a">0</div></div>
-          <div class="kpi"><div>Avg Severity Score</div><div class="val" id="u_score">0.0</div></div>
-        </div>
-      </div>
-
-      <div id="uSec_complaints" class="card hidden">
-        <h2>Raised Route Complaints</h2>
+      <div id="uSec_complaints" class="card">
+        <h2>Raise &amp; Track Route Complaints</h2>
         <div class="row">
           <div class="field"><label>Route Name</label><input id="cmp_route" placeholder="e.g., RVCE to KR Market, Bengaluru" /></div>
           <div class="field"><label>Ward / Zone</label><input id="cmp_ward" value="General Ward" /></div>
@@ -262,9 +187,52 @@
       </div>
     </div>
 
-    <!-- ADMIN DASHBOARD (ONLY FOR ROLE === 'admin', NO USER TABS) -->
+    <!-- ADMIN DASHBOARD WITH 3-LINE MENU DRAWER -->
     <div id="adminPortalSection" class="hidden">
-      <div class="card admin-card">
+      <div class="adm-menu-wrap">
+        <button type="button" id="admMenuBtn" class="hamburger-btn">&#9776; Menu</button>
+        <div id="admDrawer" class="adm-drawer" style="display:none;">
+          <div class="drawer-top">
+            <span>ADMIN MENU</span>
+            <button type="button" id="admDrawerClose" class="ghost" style="padding:3px 8px;font-size:12px">&#10005;</button>
+          </div>
+
+          <div class="drawer-box">
+            <button type="button" id="admNav_command" class="drawer-item-btn active" data-section="command">&#8226; Admin Command &amp; Tickets</button>
+          </div>
+
+          <div class="drawer-box">
+            <button type="button" class="drawer-box-hdr" data-target="box_adm_csv">
+              <span>Municipal CSV &amp; Civic Hub</span><span>&#9660;</span>
+            </button>
+            <div id="box_adm_csv">
+              <button type="button" id="admNav_csv" class="drawer-item-btn" data-section="csv">&#8226; Pothole Table &amp; CSV Export</button>
+            </div>
+          </div>
+
+          <div class="drawer-box">
+            <button type="button" class="drawer-box-hdr" data-target="box_adm_ana">
+              <span>Map, Pie &amp; Safety Analytics</span><span>&#9660;</span>
+            </button>
+            <div id="box_adm_ana">
+              <button type="button" id="admNav_map" class="drawer-item-btn" data-section="map">&#8226; Google Maps Route View</button>
+              <button type="button" id="admNav_pie" class="drawer-item-btn" data-section="pie">&#8226; Severity Pie &amp; Road Graphs</button>
+            </div>
+          </div>
+
+          <div class="drawer-box">
+            <button type="button" class="drawer-box-hdr" data-target="box_adm_cmp">
+              <span>Complaint Section</span><span>&#9660;</span>
+            </button>
+            <div id="box_adm_cmp">
+              <button type="button" id="admNav_complaints" class="drawer-item-btn" data-section="complaints">&#8226; Raised Route Complaints</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. ADMIN COMMAND & TICKETS VIEW -->
+      <div id="admView_command" class="card admin-card">
         <h2>Admin Command &amp; Contractor Accountability Dashboard</h2>
         <div class="kpis" style="margin-top:12px">
           <div class="kpi"><div>Total Corridor Tickets</div><div class="val" id="adm_total">0</div></div>
@@ -305,6 +273,44 @@
             <tbody id="admin_users_body"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- 2. MUNICIPAL CSV & CIVIC HUB VIEW -->
+      <div id="admView_csv" class="card hidden">
+        <h2>Municipal CSV &amp; Civic Hub — Pothole Table &amp; CSV Export</h2>
+        <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:8px;"></div>
+        <a id="csv_download_link" href="/outputs/municipal_work_order.csv" download>Download CSV Work Order</a>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr id="records_head"></tr></thead>
+            <tbody id="records_body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. MAP, PIE & SAFETY ANALYTICS VIEW -->
+      <div id="admView_analytics" class="card hidden">
+        <div id="adm_map_panel">
+          <h2>Google Maps Route View</h2>
+          <p id="adm_map_label" class="msg" style="color:var(--muted)">Select or audit a route to view on Google Maps.</p>
+          <iframe id="adm_gmaps_frame" width="100%" height="380" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+        </div>
+
+        <div id="adm_pie_panel" style="margin-top:20px;">
+          <h2>Severity Pie &amp; Road Graphs</h2>
+          <div class="kpis" style="margin-top:10px">
+            <div class="kpi"><div>Severe</div><div class="val" id="adm_p_sev" style="color:#dc2626">0</div></div>
+            <div class="kpi"><div>Moderate</div><div class="val" id="adm_p_mod" style="color:#d97706">0</div></div>
+            <div class="kpi"><div>Mild</div><div class="val" id="adm_p_mild" style="color:#16a34a">0</div></div>
+            <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="adm_p_depth">0.0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. COMPLAINT SECTION VIEW -->
+      <div id="admView_complaints" class="card hidden">
+        <h2>Complaint Section — Raised Route Complaints</h2>
+        <div id="adm_raised_list"></div>
       </div>
     </div>
   </div>
@@ -355,37 +361,94 @@ function authHeaders() {
   return tok ? { "Authorization": "Bearer " + tok } : {};
 }
 
-function toggleUserDrawer() {
-  const d = document.getElementById("userDrawer");
-  if (!d) return;
-  d.classList.toggle("hidden");
+function setAdminDrawerOpen(open) {
+  const drawer = document.getElementById("admDrawer");
+  if (!drawer) return;
+  drawer.style.display = open ? "block" : "none";
 }
 
-function toggleBox(boxId) {
-  const el = document.getElementById(boxId);
-  const arr = document.getElementById("arr_" + boxId);
-  if (!el) return;
-  el.classList.toggle("hidden");
-  if (arr) arr.innerHTML = el.classList.contains("hidden") ? "&#9654;" : "&#9660;";
+function toggleAdminDrawer() {
+  const drawer = document.getElementById("admDrawer");
+  if (!drawer) return;
+  const isOpen = drawer.style.display === "block";
+  drawer.style.display = isOpen ? "none" : "block";
 }
 
-function showUserSection(sec) {
-  const map = {
-    audit: "uSec_audit",
-    csv: "uSec_csv",
-    map: "uSec_map",
-    pie: "uSec_pie",
-    complaints: "uSec_complaints",
+function showAdminSection(sec) {
+  const views = {
+    command: "admView_command",
+    csv: "admView_csv",
+    map: "admView_analytics",
+    pie: "admView_analytics",
+    complaints: "admView_complaints",
   };
-  for (const [k, id] of Object.entries(map)) {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle("hidden", k !== sec);
-    const btn = document.getElementById("uNav_" + k);
-    if (btn) btn.classList.toggle("active", k === sec);
+  const targetView = views[sec] || "admView_command";
+  for (const vid of ["admView_command", "admView_csv", "admView_analytics", "admView_complaints"]) {
+    const el = document.getElementById(vid);
+    if (el) el.classList.toggle("hidden", vid !== targetView);
   }
-  const drawer = document.getElementById("userDrawer");
-  if (drawer) drawer.classList.add("hidden");
-  if (sec === "complaints") loadComplaints();
+  if (sec === "map") {
+    document.getElementById("adm_map_panel").classList.remove("hidden");
+    document.getElementById("adm_pie_panel").classList.add("hidden");
+  } else if (sec === "pie") {
+    document.getElementById("adm_map_panel").classList.add("hidden");
+    document.getElementById("adm_pie_panel").classList.remove("hidden");
+  } else if (targetView === "admView_analytics") {
+    document.getElementById("adm_map_panel").classList.remove("hidden");
+    document.getElementById("adm_pie_panel").classList.remove("hidden");
+  }
+  for (const [k, btnId] of Object.entries({
+    command: "admNav_command",
+    csv: "admNav_csv",
+    map: "admNav_map",
+    pie: "admNav_pie",
+    complaints: "admNav_complaints",
+  })) {
+    const b = document.getElementById(btnId);
+    if (b) b.classList.toggle("active", k === sec);
+  }
+  setAdminDrawerOpen(false);
+}
+
+function initAdminDrawerControls() {
+  const menuBtn = document.getElementById("admMenuBtn");
+  const closeBtn = document.getElementById("admDrawerClose");
+  if (menuBtn && !menuBtn.dataset.bound) {
+    menuBtn.dataset.bound = "1";
+    menuBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleAdminDrawer();
+    });
+  }
+  if (closeBtn && !closeBtn.dataset.bound) {
+    closeBtn.dataset.bound = "1";
+    closeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setAdminDrawerOpen(false);
+    });
+  }
+  document.querySelectorAll(".drawer-box-hdr").forEach((hdr) => {
+    if (hdr.dataset.bound) return;
+    hdr.dataset.bound = "1";
+    hdr.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const targetId = hdr.getAttribute("data-target");
+      const box = document.getElementById(targetId);
+      if (box) box.classList.toggle("hidden");
+    });
+  });
+  document.querySelectorAll(".drawer-item-btn").forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showAdminSection(btn.getAttribute("data-section"));
+    });
+  });
 }
 
 async function doLogin(mode) {
@@ -426,6 +489,7 @@ function logout() {
   localStorage.removeItem("audit_token");
   document.cookie = "audit_session=; Max-Age=0; path=/";
   currentUser = null;
+  setAdminDrawerOpen(false);
   document.getElementById("userPortalSection").classList.add("hidden");
   document.getElementById("adminPortalSection").classList.add("hidden");
   document.getElementById("authSection").classList.remove("hidden");
@@ -434,6 +498,7 @@ function logout() {
 }
 
 async function checkSession() {
+  initAdminDrawerControls();
   const res = await fetch("/api/me", { headers: authHeaders() });
   const data = await res.json();
   if (!data.authenticated) return;
@@ -448,12 +513,15 @@ async function checkSession() {
   if (data.role === "admin") {
     document.getElementById("userPortalSection").classList.add("hidden");
     document.getElementById("adminPortalSection").classList.remove("hidden");
+    setAdminDrawerOpen(false);
+    showAdminSection("command");
+    await loadLatestAudit();
     await loadComplaints();
   } else {
     document.getElementById("adminPortalSection").classList.add("hidden");
     document.getElementById("userPortalSection").classList.remove("hidden");
-    showUserSection("audit");
     await loadLatestAudit();
+    await loadComplaints();
   }
 }
 
@@ -467,16 +535,16 @@ function renderAuditData(d) {
   document.getElementById("material_summary").textContent =
     `Estimated Cold-Mix Material: ${mat.bags_25kg} bags (25 kg) | ${mat.coldmix_kg} kg | ${mat.volume_m3} m³ (incl. 15% compaction)`;
 
-  document.getElementById("u_sev").textContent = d.severe || 0;
-  document.getElementById("u_mod").textContent = d.moderate || 0;
-  document.getElementById("u_mild").textContent = d.mild || 0;
-  document.getElementById("u_score").textContent = d.avg_severity_score ?? "0.0";
+  document.getElementById("adm_p_sev").textContent = d.severe || 0;
+  document.getElementById("adm_p_mod").textContent = d.moderate || 0;
+  document.getElementById("adm_p_mild").textContent = d.mild || 0;
+  document.getElementById("adm_p_depth").textContent = d.avg_depth_cm ?? "0.0";
 
   if (d.route_name) {
     document.getElementById("cmp_route").value = d.route_name;
     document.getElementById("cmp_km").value = d.route_distance_km || 2.5;
-    document.getElementById("u_map_label").textContent = `Route: ${d.route_name} (${d.route_distance_km || 2.5} km) — ${d.ward || "General Ward"}`;
-    document.getElementById("u_gmaps_frame").src =
+    document.getElementById("adm_map_label").textContent = `Route: ${d.route_name} (${d.route_distance_km || 2.5} km) — ${d.ward || "General Ward"}`;
+    document.getElementById("adm_gmaps_frame").src =
       `https://maps.google.com/maps?q=${encodeURIComponent(d.route_name)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
   }
   if (d.ward) document.getElementById("cmp_ward").value = d.ward;
@@ -610,6 +678,10 @@ async function loadComplaints() {
   }
 
   if (data.role === "admin") {
+    document.getElementById("adm_raised_list").innerHTML = list.length
+      ? list.map(c => renderComplaintCard(c, true)).join("")
+      : "<p>No raised route complaints yet.</p>";
+
     document.getElementById("adm_total").textContent = list.length;
     document.getElementById("adm_active").textContent = list.filter(c => c.status !== "Resolved").length;
     document.getElementById("adm_resolved").textContent = list.filter(c => c.status === "Resolved").length;
