@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -22,6 +23,17 @@ from pydantic import BaseModel
 from ultralytics import YOLO
 
 APP_ROOT = Path(__file__).resolve().parent
+if str(APP_ROOT) not in sys.path:
+    sys.path.insert(0, str(APP_ROOT))
+
+from analytics.analytics import generate_analytics_charts
+from geometry.geometry import (
+    compute_metric_dimensions,
+    compute_severity_score,
+    estimate_gps_point,
+    is_vehicle_hazard,
+)
+
 OUTPUT_DIR = Path(os.environ.get("AUDIT_OUT_DIR", APP_ROOT / "outputs"))
 COMPLAINTS_DIR = Path(os.environ.get("COMPLAINTS_DIR", APP_ROOT / "complaints"))
 MODELS_DIR = APP_ROOT / "models"
@@ -43,14 +55,15 @@ COLS = [
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 BEST_WEIGHTS = MODELS_DIR / "best.pt"
-if not BEST_WEIGHTS.exists():
-    alt = list(APP_ROOT.rglob("best.pt"))
+if not BEST_WEIGHTS.exists() or BEST_WEIGHTS.stat().st_size < 100_000:
+    alt = [p for p in APP_ROOT.rglob("best.pt") if p.stat().st_size >= 100_000]
     if alt:
         BEST_WEIGHTS = alt[0]
 
-pothole_model = YOLO(str(BEST_WEIGHTS)) if BEST_WEIGHTS.exists() else YOLO("yolov8n.pt")
-vehicle_model = YOLO("yolov8n.pt")
-VEHICLE_CLASSES = [2, 3, 5, 7]
+print(f"Compute Backend: {DEVICE.upper()} | Weights: {BEST_WEIGHTS}")
+pothole_model = YOLO(str(BEST_WEIGHTS)).to(DEVICE) if BEST_WEIGHTS.exists() else YOLO("yolov8n.pt").to(DEVICE)
+vehicle_model = YOLO("yolov8n.pt").to(DEVICE)
+VEHICLE_CLASSES = [2, 5, 7]
 
 app = FastAPI(title="Pothole Corridor Audit Portal")
 app.mount("/outputs", StaticFiles(directory=str(OUTPUT_DIR)), name="outputs")
@@ -117,7 +130,7 @@ def transcode_h264(src: Path, dst: Path) -> Path:
             ["ffmpeg", "-y", "-i", str(src), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(dst)],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
-        return dst if dst.exists() else src
+        return dst if dst.exists() and dst.stat().st_size > 0 else src
     except Exception:
         return src
 
@@ -135,7 +148,7 @@ def verify_after_proof(media_path: Path, out_image_path: Path) -> dict:
             if not ok:
                 break
             if sampled % 3 == 0:
-                res = pothole_model.predict(frame, conf=0.25, device=DEVICE, verbose=False)
+                res = pothole_model.predict(frame, conf=0.30, device=DEVICE, verbose=False)
                 cnt = sum(len(r.boxes) for r in res if r.boxes is not None)
                 remaining_detections = max(remaining_detections, cnt)
                 if annotated is None:
@@ -150,7 +163,7 @@ def verify_after_proof(media_path: Path, out_image_path: Path) -> dict:
     else:
         img = cv2.imread(str(media_path))
         if img is not None:
-            res = pothole_model.predict(img, conf=0.25, device=DEVICE, verbose=False)
+            res = pothole_model.predict(img, conf=0.30, device=DEVICE, verbose=False)
             remaining_detections = sum(len(r.boxes) for r in res if r.boxes is not None)
             annotated = img.copy()
             for r in res:
@@ -172,133 +185,224 @@ def verify_after_proof(media_path: Path, out_image_path: Path) -> dict:
 
 
 def run_pothole_pipeline(video_path: Path, cam_h: float, cam_fov: float, cam_pitch: float, route_name: str, ward: str, route_km: float):
+    pothole_model.predictor = None
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise ValueError("Unable to open uploaded video file.")
 
-    fps = cap.get(cv2.CAP_PROP_FPS) or 20.0
-    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 640)
-    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 480)
+    fps = max(1, min(60, int(cap.get(cv2.CAP_PROP_FPS)) or 30))
+    total_frames = max(1.0, float(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 1.0))
+    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)) or 1280
+    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)) or 720
+
     raw_out = OUTPUT_DIR / "annotated_raw.mp4"
     clean_out = OUTPUT_DIR / "annotated_clean.mp4"
-    writer = cv2.VideoWriter(str(raw_out), cv2.VideoWriter_fourcc(*"mp4v"), max(fps, 1.0), (w, h))
+    writer = cv2.VideoWriter(str(raw_out), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
 
-    pitch_rad = np.radians(float(cam_pitch))
-    fov_rad = np.radians(float(cam_fov))
-    focal_px = (w / 2.0) / max(np.tan(fov_rad / 2.0), 1e-3)
+    ROAD_HALF_WIDTH = 3.6
+    EGO_LANE_HALF_WIDTH = 1.75
+    HORIZON_Y = int(height * 0.48)
+    MIN_DETECTION_Y = int(height * 0.54)
 
-    rows = []
-    seen_ids = set()
-    frame_idx = 0
+    cx, cy = width / 2.0, height / 2.0
+    fx = (width / 2.0) / np.tan(np.radians(max(20.0, float(cam_fov)) / 2.0))
+    fy = fx
+    theta = np.radians(float(cam_pitch))
+
     base_lat, base_lon = 12.9716, 77.5946
+    base_name = video_path.name
+    smooth_tracks = {}
+    seen_track_records = {}
 
-    while True:
+    alert_msg = ""
+    alert_color_text = (255, 255, 255)
+    alert_frames_left = 0
+    frame_idx = 0
+    current_speed = 52.0
+
+    while cap.isOpened():
         ok, frame = cap.read()
-        if not ok:
+        if not ok or frame is None:
             break
+
         frame_idx += 1
+        sec_stamp = round(frame_idx / float(fps), 2)
+        progress_frac = min(1.0, frame_idx / total_frames)
 
-        veh_boxes = []
-        try:
-            vres = vehicle_model.predict(frame, conf=0.25, classes=VEHICLE_CLASSES, device=DEVICE, verbose=False)
-            for r in vres:
-                if r.boxes is not None:
-                    for b in r.boxes.xyxy.cpu().numpy():
-                        veh_boxes.append(b)
-        except Exception:
-            pass
+        if frame.shape[1] != width or frame.shape[0] != height:
+            frame = cv2.resize(frame, (width, height))
 
-        pres = pothole_model.track(frame, conf=0.22, persist=True, device=DEVICE, verbose=False)
-        annotated = frame.copy()
+        frame_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        veh_res = vehicle_model.predict(frame, conf=0.22, classes=VEHICLE_CLASSES, device=DEVICE, verbose=False)
+        vehicle_boxes = (
+            veh_res[0].boxes.xyxy.cpu().numpy()
+            if (veh_res and veh_res[0].boxes is not None and len(veh_res[0].boxes) > 0)
+            else []
+        )
 
-        for r in pres:
-            boxes = r.boxes
-            if boxes is None or len(boxes) == 0:
-                continue
-            xyxy = boxes.xyxy.cpu().numpy()
-            confs = boxes.conf.cpu().numpy() if boxes.conf is not None else np.ones(len(xyxy)) * 0.5
-            ids = boxes.id.int().cpu().numpy() if boxes.id is not None else np.arange(1, len(xyxy) + 1)
+        results = pothole_model.track(
+            frame, persist=True, tracker="bytetrack.yaml",
+            conf=0.35, iou=0.45, imgsz=640, device=DEVICE, classes=[0], verbose=False
+        )
 
-            for box, conf, tid in zip(xyxy, confs, ids):
-                x1, y1, x2, y2 = [float(v) for v in box]
-                bw = max(1.0, x2 - x1)
-                bh = max(1.0, y2 - y1)
+        frame_has_severe_7m = False
+        frame_has_mod_7m = False
+        frame_has_severe_30m = False
+        closest_severe_7m = 999.0
+        closest_mod_7m = 999.0
+        closest_severe_30m = 999.0
 
-                overlaps_veh = False
-                for vb in veh_boxes:
-                    ix1, iy1 = max(x1, vb[0]), max(y1, vb[1])
-                    ix2, iy2 = min(x2, vb[2]), min(y2, vb[3])
-                    if ix2 > ix1 and iy2 > iy1:
-                        inter = (ix2 - ix1) * (iy2 - iy1)
-                        if inter / (bw * bh) > 0.65:
-                            overlaps_veh = True
-                            break
-                if overlaps_veh:
+        if results and results[0].boxes is not None and results[0].boxes.id is not None:
+            boxes = results[0].boxes.xyxy.cpu().numpy()
+            track_ids = results[0].boxes.id.cpu().numpy().astype(int)
+            has_masks = results[0].masks is not None and len(results[0].masks.data) > 0
+            masks = results[0].masks.data.cpu().numpy() if has_masks else [None] * len(boxes)
+
+            for box, track_id, mask_tensor in zip(boxes, track_ids, masks):
+                bx1, by1, bx2, by2 = box
+                bw, bh = bx2 - bx1, by2 - by1
+                if by2 < MIN_DETECTION_Y or by1 < (HORIZON_Y - 15):
+                    continue
+                if is_vehicle_hazard(box, vehicle_boxes):
+                    continue
+                if bw > (width * 0.55) or bh > (height * 0.35) or (bw * bh) < 150:
                     continue
 
-                v_offset = max(1.0, (y2 - h * 0.5))
-                dist_m = round(float(np.clip((cam_h * focal_px) / max(v_offset * np.cos(pitch_rad), 10.0), 1.5, 80.0)), 1)
-                width_cm = round(float(np.clip((bw / focal_px) * dist_m * 100.0, 12.0, 250.0)), 1)
-                length_cm = round(float(np.clip((bh / focal_px) * dist_m * 140.0, 10.0, 220.0)), 1)
-                depth_cm = round(float(np.clip((width_cm * 0.12 + length_cm * 0.08) * (0.6 + 0.6 * float(conf)), 1.5, 28.0)), 1)
-
-                sev_score = int(np.clip(round(depth_cm * 2.6 + (width_cm * length_cm) / 900.0 + float(conf) * 18.0), 10, 100))
-                if sev_score >= 65 or depth_cm >= 10.0:
-                    severity = "Severe"
-                    color = (0, 0, 230)
-                elif sev_score >= 38 or depth_cm >= 5.0:
-                    severity = "Moderate"
-                    color = (0, 165, 255)
+                if mask_tensor is not None:
+                    mask_resized = cv2.resize(mask_tensor, (width, height), interpolation=cv2.INTER_NEAREST)
+                    binary_mask = (mask_resized > 0.5).astype(np.uint8)
                 else:
-                    severity = "Mild"
-                    color = (0, 180, 60)
+                    binary_mask = np.zeros((height, width), dtype=np.uint8)
+                    binary_mask[max(0, int(by1)):min(height, int(by2)), max(0, int(bx1)):min(width, int(bx2))] = 1
+                binary_mask[:HORIZON_Y, :] = 0
 
-                in_ego = "Yes" if abs(((x1 + x2) / 2.0) - w / 2.0) < w * 0.22 else "No"
-                frac = min(1.0, (frame_idx / max(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 1.0, 1.0)))
-                lat = round(base_lat + frac * 0.015 * route_km, 6)
-                lon = round(base_lon + frac * 0.015 * route_km, 6)
-                ts_sec = round(frame_idx / max(fps, 1.0), 2)
+                v_coords, u_coords = np.where(binary_mask > 0)
+                if len(v_coords) < 20:
+                    continue
 
-                cv2.rectangle(annotated, (int(x1), int(y1)), (int(x2), int(y2)), color, 2)
-                cv2.putText(
-                    annotated, f"#{int(tid)} {severity} {depth_cm}cm",
-                    (int(x1), max(18, int(y1) - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2
+                v_bottom = float(np.max(v_coords))
+                u_center = float(np.mean(u_coords))
+                alpha_bottom = np.arctan((v_bottom - cy) / fy)
+                total_angle = max(theta + alpha_bottom, np.radians(1.2))
+                raw_dist = float(np.clip(float(cam_h) / np.tan(total_angle), 0.5, 75.0))
+
+                curr_box = np.array(box, dtype=np.float32)
+                if track_id in smooth_tracks:
+                    prev_b = np.array(smooth_tracks[track_id][:4], dtype=np.float32)
+                    prev_dist = float(smooth_tracks[track_id][4])
+                    sb = 0.65 * curr_box + 0.35 * prev_b
+                    s_dist = 0.65 * raw_dist + 0.35 * prev_dist
+                else:
+                    sb, s_dist = curr_box, raw_dist
+
+                smooth_tracks[track_id] = [float(sb[0]), float(sb[1]), float(sb[2]), float(sb[3]), float(s_dist)]
+                x1, y1, x2, y2 = sb.astype(int)
+
+                lateral_offset_m = float((u_center - cx) * s_dist / fx)
+                if abs(lateral_offset_m) > ROAD_HALF_WIDTH:
+                    continue
+
+                w_cm, l_cm, depth_cm, severity = compute_metric_dimensions(
+                    frame_gray, binary_mask, s_dist, fx, fy, [x1, y1, x2, y2]
+                )
+                is_ego_lane = abs(lateral_offset_m) <= EGO_LANE_HALF_WIDTH
+                sev_score = compute_severity_score(depth_cm, w_cm, l_cm, is_ego_lane, s_dist)
+                lat_pt, lon_pt = estimate_gps_point(
+                    base_lat, base_lon, s_dist, lateral_offset_m,
+                    step_fraction=progress_frac * max(0.1, route_km)
                 )
 
-                key = (int(tid), severity)
-                if key not in seen_ids:
-                    seen_ids.add(key)
-                    rows.append({
-                        "ID": f"PH-{int(tid):03d}",
-                        "Severity": severity,
-                        "Severity Score": sev_score,
-                        "Depth (cm)": depth_cm,
-                        "Width (cm)": width_cm,
-                        "Length (cm)": length_cm,
-                        "Distance (m)": dist_m,
-                        "Latitude": lat,
-                        "Longitude": lon,
-                        "In Ego Lane": in_ego,
-                        "Source Video": video_path.name,
-                        "Timestamp": f"{ts_sec}s",
-                    })
+                seen_track_records[int(track_id)] = {
+                    "ID": int(track_id),
+                    "Severity": severity,
+                    "Severity Score": sev_score,
+                    "Depth (cm)": round(depth_cm, 1),
+                    "Width (cm)": round(w_cm, 1),
+                    "Length (cm)": round(l_cm, 1),
+                    "Distance (m)": round(s_dist, 1),
+                    "Latitude": lat_pt,
+                    "Longitude": lon_pt,
+                    "In Ego Lane": bool(is_ego_lane),
+                    "Source Video": base_name,
+                    "Timestamp": f"{sec_stamp}s",
+                }
 
-        writer.write(annotated)
+                if is_ego_lane:
+                    if s_dist <= 7.0:
+                        if severity == "Severe":
+                            frame_has_severe_7m = True
+                            closest_severe_7m = min(closest_severe_7m, s_dist)
+                        elif severity == "Moderate":
+                            frame_has_mod_7m = True
+                            closest_mod_7m = min(closest_mod_7m, s_dist)
+                    elif s_dist <= 30.0 and severity == "Severe":
+                        frame_has_severe_30m = True
+                        closest_severe_30m = min(closest_severe_30m, s_dist)
+
+                color = (0, 0, 255) if severity == "Severe" else (0, 255, 255) if severity == "Moderate" else (0, 255, 0)
+                colored_mask = np.zeros_like(frame, dtype=np.uint8)
+                colored_mask[binary_mask > 0] = color
+                frame = cv2.addWeighted(frame, 1.0, colored_mask, 0.35, 0)
+
+                cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+                tag = f"ID:{track_id} | {severity} | D:{depth_cm:.1f}cm | W:{w_cm:.0f}cm L:{l_cm:.0f}cm | Dist:{s_dist:.1f}m"
+                font_scale = max(0.32, min(0.45, width / 2600.0))
+                (t_w, t_h), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, font_scale, 1)
+                box_y1 = max(0, y1 - t_h - 8)
+                box_y2 = max(0, y1)
+                cv2.rectangle(frame, (x1, box_y1), (x1 + t_w + 8, box_y2), color, -1)
+                text_fg = (255, 255, 255) if severity == "Severe" else (0, 0, 0)
+                cv2.putText(frame, tag, (x1 + 4, box_y2 - 4), cv2.FONT_HERSHEY_SIMPLEX, font_scale, text_fg, 1, cv2.LINE_AA)
+
+        if frame_has_severe_7m:
+            alert_msg = f"ALERT: SEVERE POTHOLE AHEAD! ({closest_severe_7m:.1f}m)"
+            alert_color_text = (0, 0, 255)
+            alert_frames_left = fps
+        elif frame_has_mod_7m and not frame_has_severe_7m:
+            alert_msg = f"ALERT: MODERATE POTHOLE AHEAD! ({closest_mod_7m:.1f}m)"
+            alert_color_text = (0, 165, 255)
+            alert_frames_left = fps
+        elif frame_has_severe_30m and alert_frames_left == 0:
+            alert_msg = f"POTHOLE AHEAD IN {closest_severe_30m:.0f} METERS (SEVERE)"
+            alert_color_text = (0, 140, 255)
+            alert_frames_left = fps
+
+        if alert_frames_left > 0:
+            (a_w, _), _ = cv2.getTextSize(alert_msg, cv2.FONT_HERSHEY_SIMPLEX, 0.65, 2)
+            a_x = max(10, (width - a_w) // 2)
+            cv2.putText(frame, alert_msg, (a_x, 45), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 4, cv2.LINE_AA)
+            cv2.putText(frame, alert_msg, (a_x, 45), cv2.FONT_HERSHEY_SIMPLEX, 0.65, alert_color_text, 2, cv2.LINE_AA)
+            alert_frames_left -= 1
+
+        target_speed = 51.0 if (frame_has_severe_7m or frame_has_mod_7m or frame_has_severe_30m) else 57.0
+        current_speed = float(np.clip(current_speed + (target_speed - current_speed) * 0.05, 50.0, 60.0))
+        speed_text = f"SPD: {int(round(current_speed))} km/h"
+        (s_w, _), _ = cv2.getTextSize(speed_text, cv2.FONT_HERSHEY_SIMPLEX, 0.72, 2)
+        spd_x = max(10, width - s_w - 25)
+        cv2.putText(frame, speed_text, (spd_x, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (255, 255, 255), 4, cv2.LINE_AA)
+        cv2.putText(frame, speed_text, (spd_x, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.72, (180, 40, 0), 2, cv2.LINE_AA)
+
+        writer.write(frame)
 
     cap.release()
     writer.release()
 
     final_video = transcode_h264(raw_out, clean_out)
+    rows = list(seen_track_records.values())
     df = pd.DataFrame(rows, columns=COLS) if rows else pd.DataFrame(columns=COLS)
     csv_path = OUTPUT_DIR / "municipal_work_order.csv"
     df.to_csv(csv_path, index=False)
 
+    chart_path = OUTPUT_DIR / "road_safety_analytics.png"
+    generate_analytics_charts(df, out_path=str(chart_path))
+
     mat = estimate_coldmix_bags(rows)
+    ts_q = int(time.time())
     summary = {
         "route_name": route_name,
         "ward": ward or "General Ward",
         "route_distance_km": route_km,
-        "source_video": video_path.name,
+        "source_video": base_name,
         "total_potholes": int(len(df)),
         "severe": int((df["Severity"] == "Severe").sum()) if len(df) else 0,
         "moderate": int((df["Severity"] == "Moderate").sum()) if len(df) else 0,
@@ -307,8 +411,9 @@ def run_pothole_pipeline(video_path: Path, cam_h: float, cam_fov: float, cam_pit
         "avg_depth_cm": round(float(df["Depth (cm)"].mean()), 1) if len(df) else 0.0,
         "avg_severity_score": round(float(df["Severity Score"].mean()), 1) if len(df) else 0.0,
         "material": mat,
-        "video_url": f"/outputs/{final_video.name}?t={int(time.time())}",
-        "csv_url": f"/outputs/{csv_path.name}?t={int(time.time())}",
+        "video_url": f"/outputs/{final_video.name}?t={ts_q}",
+        "csv_url": f"/outputs/{csv_path.name}?t={ts_q}",
+        "chart_url": f"/outputs/{chart_path.name}?t={ts_q}",
         "records": df.to_dict(orient="records"),
         "updated_at": datetime.now().isoformat(),
     }
@@ -393,10 +498,14 @@ def me(request: Request, audit_session: Optional[str] = Cookie(default=None)):
 def latest_audit():
     p = OUTPUT_DIR / "latest_audit.json"
     if not p.exists():
+        empty_chart = OUTPUT_DIR / "road_safety_analytics.png"
+        if not empty_chart.exists():
+            generate_analytics_charts(pd.DataFrame(columns=COLS), out_path=str(empty_chart))
         return {
             "records": [], "total_potholes": 0, "severe": 0, "moderate": 0, "mild": 0,
             "severe_in_150m": 0, "avg_depth_cm": 0.0, "avg_severity_score": 0.0,
             "ward": "General Ward",
+            "chart_url": "/outputs/road_safety_analytics.png",
             "material": {"volume_m3": 0.0, "coldmix_kg": 0.0, "bags_25kg": 0}
         }
     return json.loads(p.read_text(encoding="utf-8"))
@@ -424,7 +533,10 @@ async def run_audit(
     with tmp_in.open("wb") as f:
         shutil.copyfileobj(video.file, f)
 
-    summary = run_pothole_pipeline(tmp_in, cam_height, cam_fov, cam_pitch, route_name.strip(), (ward or "General Ward").strip(), float(route_distance_km))
+    summary = run_pothole_pipeline(
+        tmp_in, cam_height, cam_fov, cam_pitch,
+        route_name.strip(), (ward or "General Ward").strip(), float(route_distance_km)
+    )
     summary["submitted_by"] = sess["username"]
     return summary
 
@@ -455,22 +567,31 @@ def create_complaint(req: ComplaintCreateRequest, request: Request, audit_sessio
     csv_dest = rdir / f"{slug}_work_order.csv"
     df.to_csv(csv_dest, index=False)
 
+    chart_dest = rdir / f"{slug}_analytics_pie.png"
+    generate_analytics_charts(df, out_path=str(chart_dest))
+
     vid_src = OUTPUT_DIR / "annotated_clean.mp4"
-    vid_dest = rdir / f"{slug}_annotated.mp4"
+    vid_dest = rdir / f"{slug}_annotated_video.mp4"
     has_video = False
     if vid_src.exists():
         shutil.copy2(vid_src, vid_dest)
         has_video = True
 
     severe_cnt = int((df["Severity"] == "Severe").sum()) if len(df) else 0
+    mod_cnt = int((df["Severity"] == "Moderate").sum()) if len(df) else 0
+    mild_cnt = int((df["Severity"] == "Mild").sum()) if len(df) else 0
+    severe_150 = int(((df["Severity"] == "Severe") & (df["Distance (m)"] <= 150.0)).sum()) if len(df) else 0
+    avg_sev_score = round(float(df["Severity Score"].mean()), 1) if len(df) else 0.0
     mat = estimate_coldmix_bags(records)
     chosen_ward = (req.ward or latest_data.get("ward") or prev_data.get("ward") or "General Ward").strip()
+    source_video = latest_data.get("source_video") or "dashcam_clip.mp4"
 
     record = {
         "slug": slug,
         "route_name": req.route_name.strip(),
         "ward": chosen_ward,
         "route_distance_km": float(req.route_distance_km),
+        "source_video": source_video,
         "notes": req.notes or "",
         "status": "Open",
         "contractor": prev_data.get("contractor", "Unassigned"),
@@ -480,11 +601,18 @@ def create_complaint(req: ComplaintCreateRequest, request: Request, audit_sessio
         "submission_count": prev_submissions + 1,
         "raised_by": sess["username"],
         "raised_at": datetime.now().isoformat(),
+        "saved_folder": str(rdir),
         "records": records,
         "record_count": len(records),
         "severe_count": severe_cnt,
+        "moderate_count": mod_cnt,
+        "mild_count": mild_cnt,
+        "severe_in_150m": severe_150,
+        "avg_severity_score": avg_sev_score,
         "material": mat,
         "csv_url": f"/complaints/{slug}/{csv_dest.name}",
+        "csv_filename": csv_dest.name,
+        "chart_url": f"/complaints/{slug}/{chart_dest.name}",
         "video_url": f"/complaints/{slug}/{vid_dest.name}" if has_video else None,
     }
     prev_file.write_text(json.dumps(record, indent=2), encoding="utf-8")

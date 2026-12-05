@@ -6,82 +6,106 @@
   <title>Pothole Corridor Audit Portal</title>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #475569;
       --primary: #1d4ed8;
-      --navy: #0f2444;
+      --navy: #16325b;
       --admin: #7c2d12;
       --admin-bg: #fff7ed;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    body { margin: 0; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header {
-      background: linear-gradient(120deg, #0f172a, #1e3a8a);
-      color: #fff; padding: 18px 24px;
+      background: linear-gradient(90deg, #16325b 0%, #1d4ed8 100%);
+      color: #fff; padding: 18px 24px; border-bottom: 4px solid #f59e0b;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
     header h1 { margin: 0; font-size: 20px; }
-    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #e2e8f0; }
     .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     select, input, textarea, button {
       font-family: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--border); padding: 9px 12px;
     }
-    button { cursor: pointer; background: var(--primary); color: #fff; border: none; font-weight: 600; }
+    button { cursor: pointer; background: var(--navy); color: #fff; border: none; font-weight: 700; }
+    button.primary { background: var(--primary); }
     button.secondary { background: #334155; }
-    button.ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    button.ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
     button.admin-btn { background: var(--admin); }
-    .container { max-width: 1220px; margin: 24px auto; padding: 0 18px 48px; }
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 18px 48px; }
     .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); margin-bottom: 16px;
+    }
     .admin-card { border-color: #fed7aa; background: var(--admin-bg); }
     .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
     .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .kpi .val { font-size: 24px; font-weight: 700; color: var(--primary); margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-    th { background: #f8fafc; font-weight: 700; }
+
+    /* Top KPI cards matching reference layout */
+    .kpi-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card-left {
+      background: #ffffff; border: 1px solid var(--border); border-left: 5px solid #1d4ed8;
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .kpi-card-left .val { font-size: 24px; font-weight: 800; color: var(--navy); }
+    .kpi-card-left .lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi .val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+
+    /* Direct horizontal navigation options */
+    .nav-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .opt-btn {
+      background: #ffffff !important; color: var(--navy) !important;
+      border: 1px solid var(--border) !important; border-radius: 10px !important;
+      padding: 10px 16px !important; font-weight: 700 !important; font-size: 13px !important;
+    }
+    .opt-btn.active {
+      background: var(--navy) !important; color: #ffffff !important;
+      border-color: var(--navy) !important;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: #0f172a; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e40af; }
     .badge.admin { background: #ffedd5; color: #9a3412; }
     .badge.dlp { background: #fee2e2; color: #991b1b; }
     .badge.ok { background: #dcfce7; color: #166534; }
     .hidden { display: none !important; }
-    video { width: 100%; max-height: 440px; border-radius: 10px; background: #000; margin-top: 10px; }
-    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
 
-    /* Horizontal option bar in Admin Dashboard */
-    .adm-nav-bar {
-      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    .video-box {
+      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; margin-top: 14px;
     }
-    .adm-opt-btn {
-      background: #ffffff !important; color: var(--navy) !important;
-      border: 1px solid #cbd5e1 !important; border-radius: 10px !important;
-      padding: 10px 16px !important; font-weight: 700 !important; font-size: 13px !important;
+    .video-box-tag {
+      display: inline-block; font-size: 12px; font-weight: 600; color: #334155;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 8px; margin-bottom: 8px;
     }
-    .adm-opt-btn.active {
-      background: var(--navy) !important; color: #ffffff !important;
-      border-color: var(--navy) !important;
+    video { width: 100%; max-height: 460px; border-radius: 10px; background: #000; display: block; }
+    .download-bar-btn {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      background: var(--navy); color: #ffffff; font-weight: 700; padding: 12px;
+      border-radius: 10px; margin-top: 10px;
     }
-    .plots-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px; margin-top: 12px;
+    .chart-img {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; background: #fff;
     }
-    .plot-box {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    .coords-list {
+      margin: 10px 0 0 18px; padding: 0; font-size: 13px; line-height: 1.75; color: #1e293b;
     }
-    .plot-box h3 { margin: 0 0 10px; font-size: 15px; color: var(--navy); }
-    canvas { width: 100%; height: 280px; display: block; }
+    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1 id="t_title">Pothole Corridor Audit Portal</h1>
-      <p id="t_subtitle">Smart City Road Hazard Detection, Work Orders &amp; Admin Accountability</p>
+      <h1 id="t_title">AI-Based Pothole Detection and Severity Mapping for Smart Cities</h1>
+      <p id="t_subtitle">Route Validation • Google Maps Route &amp; Distance • Severity Pie &amp; Safety Analytics • Route Complaint Archive</p>
     </div>
     <div class="controls">
       <select id="langSelect" onchange="applyLang()">
@@ -103,10 +127,10 @@
           <p class="msg" style="color:var(--muted)">Inspector / Citizen access (Demo: <code>user</code> / <code>user123</code>)</p>
           <div class="field"><label>Username</label><input id="user_username" placeholder="user" /></div>
           <div class="field"><label>Password</label><input id="user_password" type="password" placeholder="••••••" /></div>
-          <button onclick="doLogin('user')" id="t_user_btn">Sign in as User</button>
+          <button class="primary" onclick="doLogin('user')" id="t_user_btn">Sign in as User</button>
           <div id="user_auth_msg" class="msg"></div>
 
-          <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+          <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
           <h3>New User Sign-Up</h3>
           <div class="row">
             <input id="signup_user" placeholder="Choose username" />
@@ -129,18 +153,36 @@
 
     <!-- USER DASHBOARD -->
     <div id="userPortalSection" class="hidden">
-      <div class="kpis">
-        <div class="kpi"><div>Total Potholes</div><div class="val" id="k_total">0</div></div>
-        <div class="kpi"><div>Severe</div><div class="val" id="k_severe" style="color:#dc2626">0</div></div>
-        <div class="kpi"><div>Moderate</div><div class="val" id="k_mod" style="color:#d97706">0</div></div>
-        <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="k_depth">0.0</div></div>
-        <div class="kpi"><div>Cold-Mix (25kg Bags)</div><div class="val" id="k_bags" style="color:#0f766e">0</div></div>
+      <div class="kpi-grid-2">
+        <div class="kpi-card-left">
+          <div class="val" id="k_total">0</div>
+          <div class="lbl">Detected Potholes</div>
+        </div>
+        <div class="kpi-card-left">
+          <div class="val" id="k_sev150">0</div>
+          <div class="lbl">Severe in 150m (55 km/h)</div>
+        </div>
       </div>
 
+      <div class="nav-bar">
+        <button type="button" id="uOpt_audit" class="opt-btn active" onclick="showUserSection('audit')">3D Video Audit &amp; Player</button>
+        <button type="button" id="uOpt_csv" class="opt-btn" onclick="showUserSection('csv')">Pothole Table &amp; CSV Export</button>
+        <button type="button" id="uOpt_map" class="opt-btn" onclick="showUserSection('map')">Google Maps Route View</button>
+        <button type="button" id="uOpt_pie" class="opt-btn" onclick="showUserSection('pie')">Severity Pie &amp; Road Graphs</button>
+        <button type="button" id="uOpt_complaints" class="opt-btn" onclick="showUserSection('complaints')">Raised Route Complaints</button>
+      </div>
+
+      <!-- 1. 3D VIDEO AUDIT & PLAYER -->
       <div id="uSec_audit" class="card">
-        <h2>Dashcam Video Inspection</h2>
+        <h2>Video Inspection &amp; 3D Profiling Studio</h2>
         <div class="row">
-          <div class="field"><label>Route Name</label><input id="route_name" placeholder="e.g., RVCE to KR Market, Bengaluru" /></div>
+          <div class="field"><label>Camera Height (m)</label><input id="cam_h" type="number" step="0.1" value="1.2" /></div>
+          <div class="field"><label>Camera FOV (deg)</label><input id="cam_fov" type="number" step="1" value="65" /></div>
+          <div class="field"><label>Pitch Tilt Angle (deg)</label><input id="cam_pitch" type="number" step="1" value="10" /></div>
+        </div>
+        <div class="field"><label>Upload Dashcam Video (.mp4)</label><input id="video_file" type="file" accept="video/*" /></div>
+        <div class="row">
+          <div class="field"><label>Route of the Video in Google Maps (Required)</label><input id="route_name" placeholder="e.g., rvce to kengeri" /></div>
           <div class="field"><label>Ward / Zone</label>
             <select id="ward_select">
               <option value="General Ward">General Ward</option>
@@ -150,44 +192,86 @@
               <option value="Ward 120 - Kempapura">Ward 120 - Kempapura</option>
             </select>
           </div>
-          <div class="field"><label>Route Distance (km)</label><input id="route_km" type="number" step="0.1" value="2.5" /></div>
+          <div class="field"><label>Distance of the Route (km)</label><input id="route_km" type="number" step="0.1" value="2.5" /></div>
         </div>
-        <div class="row">
-          <div class="field"><label>Camera Height (m)</label><input id="cam_h" type="number" step="0.1" value="1.2" /></div>
-          <div class="field"><label>Camera FOV (deg)</label><input id="cam_fov" type="number" step="1" value="65" /></div>
-          <div class="field"><label>Camera Pitch (deg)</label><input id="cam_pitch" type="number" step="1" value="10" /></div>
-        </div>
-        <div class="field"><label>Upload Dashcam Video (.mp4)</label><input id="video_file" type="file" accept="video/*" /></div>
-        <button onclick="runAudit()">Run AI Pothole Audit</button>
+        <button class="primary" onclick="runAudit()">Run AI Pothole Audit &amp; Safety Analysis</button>
         <div id="audit_status" class="msg"></div>
-        <video id="audit_video" controls class="hidden"></video>
+
+        <div id="video_result_wrap" class="hidden">
+          <h3 style="margin:16px 0 6px;">Annotated Output Video (Playable &amp; Downloadable)</h3>
+          <div class="video-box">
+            <div class="video-box-tag">Processed Smart City Hazard Overlay</div>
+            <video id="audit_video" controls></video>
+          </div>
+          <a id="download_video_link" class="download-bar-btn" href="#" download="annotated_output.mp4">Download Annotated Output Video (.mp4)</a>
+        </div>
       </div>
 
-      <div id="uSec_complaints" class="card">
-        <h2>Raise &amp; Track Route Complaints</h2>
-        <div class="row">
-          <div class="field"><label>Route Name</label><input id="cmp_route" placeholder="e.g., RVCE to KR Market, Bengaluru" /></div>
+      <!-- 2. POTHOLE TABLE & CSV EXPORT -->
+      <div id="uSec_csv" class="card hidden">
+        <h2>Municipal CSV &amp; Civic Hub — Pothole Table &amp; CSV Export</h2>
+        <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:10px;"></div>
+        <a id="csv_download_link" class="download-bar-btn" style="max-width:340px;margin-bottom:12px;" href="/outputs/municipal_work_order.csv" download="municipal_work_order.csv">Download Certified PWD Work Order (.csv)</a>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr id="records_head"></tr></thead>
+            <tbody id="records_body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. GOOGLE MAPS ROUTE VIEW -->
+      <div id="uSec_map" class="card hidden">
+        <h2>Map, Pie &amp; Safety Analytics — Google Maps Route View</h2>
+        <div id="u_map_intel" style="margin-bottom:12px; font-size:13.5px; line-height:1.6;"></div>
+        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:13px;">
+            <div><strong>Google Maps Route:</strong> <span id="u_map_route_lbl">Not Entered Yet</span></div>
+            <div><strong>Recorded Route Distance:</strong> <span id="u_map_dist_lbl">2.50 km</span></div>
+            <div><strong>Detected Pothole Pins:</strong> <span id="u_map_pins_lbl">0</span></div>
+          </div>
+          <iframe id="u_gmaps_frame" width="100%" height="380" style="border:1px solid #cbd5e1;border-radius:8px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+          <div id="u_mapped_coords_box" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- 4. SEVERITY PIE & ROAD GRAPHS -->
+      <div id="uSec_pie" class="card hidden">
+        <h2>Severity Pie Chart, 55 km/h Corridor Risk &amp; Dimension Graphs</h2>
+        <img id="u_analytics_chart_img" class="chart-img" src="/outputs/road_safety_analytics.png" alt="Severity Pie & Road Graphs" />
+      </div>
+
+      <!-- 5. RAISED ROUTE COMPLAINTS -->
+      <div id="uSec_complaints" class="card hidden">
+        <h2>Complaint Section — Raised Route Files</h2>
+        <div class="row" style="margin-bottom:12px;">
+          <div class="field"><label>Route Name</label><input id="cmp_route" placeholder="e.g., rvce to kengeri" /></div>
           <div class="field"><label>Ward / Zone</label><input id="cmp_ward" value="General Ward" /></div>
           <div class="field"><label>Distance (km)</label><input id="cmp_km" type="number" step="0.1" value="2.5" /></div>
         </div>
         <div class="field"><label>Notes</label><input id="cmp_notes" placeholder="Optional hazard notes" /></div>
-        <button onclick="raiseComplaint()">Raise Complaint With Latest Audit Records</button>
+        <button class="primary" onclick="raiseComplaint()">Raise Complaint With Latest Audit Records</button>
         <div id="cmp_msg" class="msg"></div>
-        <div id="complaints_list" style="margin-top:18px"></div>
+
+        <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
+        <div id="raised_files_summary" style="margin-bottom:10px; font-size:13.5px;"></div>
+        <div class="row" style="align-items:end; margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>Raised Complaint Files (By Route Name)</label>
+            <select id="complaintSelect"></select>
+          </div>
+          <div>
+            <button type="button" onclick="inspectSelectedComplaint()">Inspect Selected Complaint</button>
+          </div>
+        </div>
+
+        <div id="inspectedComplaintBox" class="hidden"></div>
       </div>
     </div>
 
-    <!-- ADMIN DASHBOARD WITH DIRECT HORIZONTAL OPTION BUTTONS -->
+    <!-- ADMIN DASHBOARD (CLEAN COMMAND CENTER WITHOUT USER TABS) -->
     <div id="adminPortalSection" class="hidden">
-      <div class="adm-nav-bar">
-        <button type="button" id="optBtn_command" class="adm-opt-btn active" onclick="showAdminSection('command')">Admin Command</button>
-        <button type="button" id="optBtn_csv" class="adm-opt-btn" onclick="showAdminSection('csv')">Pothole Table &amp; CSV Export</button>
-        <button type="button" id="optBtn_analytics" class="adm-opt-btn" onclick="showAdminSection('analytics')">Google Maps &amp; Severity Charts</button>
-        <button type="button" id="optBtn_complaints" class="adm-opt-btn" onclick="showAdminSection('complaints')">Raised Route Complaints</button>
-      </div>
-
-      <!-- 1. ADMIN COMMAND & TICKETS VIEW -->
-      <div id="admView_command" class="card admin-card">
+      <div class="card admin-card">
         <h2>Admin Command &amp; Contractor Accountability Dashboard</h2>
         <div class="kpis" style="margin-top:12px">
           <div class="kpi"><div>Total Corridor Tickets</div><div class="val" id="adm_total">0</div></div>
@@ -229,61 +313,14 @@
           </table>
         </div>
       </div>
-
-      <!-- 2. MUNICIPAL CSV & CIVIC HUB VIEW -->
-      <div id="admView_csv" class="card hidden">
-        <h2>Municipal CSV &amp; Civic Hub — Pothole Table &amp; CSV Export</h2>
-        <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:8px;"></div>
-        <a id="csv_download_link" href="/outputs/municipal_work_order.csv" download>Download CSV Work Order</a>
-        <div style="overflow-x:auto">
-          <table>
-            <thead><tr id="records_head"></tr></thead>
-            <tbody id="records_body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- 3. GOOGLE MAPS & SEVERITY CHARTS VIEW -->
-      <div id="admView_analytics" class="card hidden">
-        <h2>Severity Pie &amp; Road Graphs</h2>
-        <div class="kpis" style="margin-top:10px">
-          <div class="kpi"><div>Severe</div><div class="val" id="adm_p_sev" style="color:#dc2626">0</div></div>
-          <div class="kpi"><div>Moderate</div><div class="val" id="adm_p_mod" style="color:#d97706">0</div></div>
-          <div class="kpi"><div>Mild</div><div class="val" id="adm_p_mild" style="color:#16a34a">0</div></div>
-          <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="adm_p_depth">0.0</div></div>
-        </div>
-
-        <div class="plots-grid">
-          <div class="plot-box">
-            <h3>Pothole Severity Share (Pie Chart)</h3>
-            <canvas id="severityPieCanvas" width="520" height="280"></canvas>
-          </div>
-          <div class="plot-box">
-            <h3>Severity Score &amp; Depth Along Corridor</h3>
-            <canvas id="corridorBarCanvas" width="520" height="280"></canvas>
-          </div>
-        </div>
-
-        <div style="margin-top:20px;">
-          <h3>Google Maps Route View</h3>
-          <p id="adm_map_label" class="msg" style="color:var(--muted)">Select or audit a route to view on Google Maps.</p>
-          <iframe id="adm_gmaps_frame" width="100%" height="360" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
-        </div>
-      </div>
-
-      <!-- 4. COMPLAINT SECTION VIEW -->
-      <div id="admView_complaints" class="card hidden">
-        <h2>Complaint Section — Raised Route Complaints</h2>
-        <div id="adm_raised_list"></div>
-      </div>
     </div>
   </div>
 
 <script>
 const I18N = {
   en: {
-    title: "Pothole Corridor Audit Portal",
-    sub: "Smart City Road Hazard Detection, Work Orders & Admin Accountability",
+    title: "AI-Based Pothole Detection and Severity Mapping for Smart Cities",
+    sub: "Route Validation • Google Maps Route & Distance • Severity Pie & Safety Analytics • Route Complaint Archive",
     userLogin: "User Login",
     adminLogin: "Admin Login",
     userBtn: "Sign in as User",
@@ -308,7 +345,7 @@ const I18N = {
 };
 
 let currentUser = null;
-let latestAuditPayload = null;
+let cachedComplaints = [];
 const COLS = ["ID","Severity","Severity Score","Depth (cm)","Width (cm)","Length (cm)","Distance (m)","Latitude","Longitude","In Ego Lane","Source Video","Timestamp"];
 
 function applyLang() {
@@ -326,132 +363,22 @@ function authHeaders() {
   return tok ? { "Authorization": "Bearer " + tok } : {};
 }
 
-function drawSeverityPie(sev, mod, mild) {
-  const canvas = document.getElementById("severityPieCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  const slices = [
-    { label: "Severe", val: Number(sev) || 0, color: "#dc2626" },
-    { label: "Moderate", val: Number(mod) || 0, color: "#d97706" },
-    { label: "Mild", val: Number(mild) || 0, color: "#16a34a" },
-  ];
-  const total = slices.reduce((acc, s) => acc + s.val, 0);
-  const cx = w * 0.34, cy = h * 0.52, r = Math.min(w * 0.24, h * 0.36);
-
-  if (total <= 0) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = "#cbd5e1";
-    ctx.fill();
-    ctx.fillStyle = "#334155";
-    ctx.font = "600 13px system-ui, sans-serif";
-    ctx.fillText("No Potholes Detected", w * 0.62, cy);
-    return;
-  }
-
-  let startAngle = -Math.PI / 2;
-  slices.forEach((s, idx) => {
-    if (s.val <= 0) return;
-    const sweep = (s.val / total) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, r, startAngle, startAngle + sweep);
-    ctx.closePath();
-    ctx.fillStyle = s.color;
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    startAngle += sweep;
-
-    const pct = ((s.val / total) * 100).toFixed(1);
-    const ly = 65 + idx * 36;
-    ctx.fillStyle = s.color;
-    ctx.fillRect(w * 0.62, ly - 10, 14, 14);
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "600 13px system-ui, sans-serif";
-    ctx.fillText(`${s.label}: ${s.val} (${pct}%)`, w * 0.62 + 22, ly + 2);
-  });
-}
-
-function drawCorridorBars(records) {
-  const canvas = document.getElementById("corridorBarCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-
-  const items = (records || []).slice(0, 10);
-  const padL = 46, padR = 18, padT = 24, padB = 46;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
-
-  ctx.strokeStyle = "#94a3b8";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(padL, padT);
-  ctx.lineTo(padL, padT + plotH);
-  ctx.lineTo(padL + plotW, padT + plotH);
-  ctx.stroke();
-
-  if (!items.length) {
-    ctx.fillStyle = "#64748b";
-    ctx.font = "600 13px system-ui, sans-serif";
-    ctx.fillText("Run an audit to plot pothole severity scores.", padL + 24, padT + plotH / 2);
-    return;
-  }
-
-  const maxScore = Math.max(100, ...items.map(r => Number(r["Severity Score"]) || 0));
-  const step = plotW / items.length;
-  const barW = Math.max(14, Math.min(36, step * 0.55));
-
-  items.forEach((r, i) => {
-    const score = Number(r["Severity Score"]) || 0;
-    const bh = (score / maxScore) * (plotH - 10);
-    const bx = padL + i * step + (step - barW) / 2;
-    const by = padT + plotH - bh;
-    const sev = r["Severity"] || "Mild";
-    ctx.fillStyle = sev === "Severe" ? "#dc2626" : (sev === "Moderate" ? "#d97706" : "#16a34a");
-    ctx.fillRect(bx, by, barW, bh);
-
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "600 11px system-ui, sans-serif";
-    ctx.fillText(String(score), bx + 2, by - 4);
-    ctx.fillStyle = "#475569";
-    ctx.fillText(String(r["ID"] || `#${i + 1}`).replace("PH-", "#"), bx, padT + plotH + 16);
-  });
-
-  ctx.fillStyle = "#475569";
-  ctx.font = "600 11px system-ui, sans-serif";
-  ctx.fillText("Score", 6, padT + 8);
-  ctx.fillText("Pothole ID", padL + plotW / 2 - 26, h - 6);
-}
-
-function showAdminSection(sec) {
-  const views = {
-    command: "admView_command",
-    csv: "admView_csv",
-    analytics: "admView_analytics",
-    complaints: "admView_complaints",
+function showUserSection(sec) {
+  const sections = {
+    audit: "uSec_audit",
+    csv: "uSec_csv",
+    map: "uSec_map",
+    pie: "uSec_pie",
+    complaints: "uSec_complaints",
   };
-  const target = views[sec] || "admView_command";
-  for (const [k, vid] of Object.entries(views)) {
-    const el = document.getElementById(vid);
-    const btn = document.getElementById("optBtn_" + k);
-    if (el) el.classList.toggle("hidden", vid !== target);
+  const target = sections[sec] || "uSec_audit";
+  for (const [k, sid] of Object.entries(sections)) {
+    const el = document.getElementById(sid);
+    const btn = document.getElementById("uOpt_" + k);
+    if (el) el.classList.toggle("hidden", sid !== target);
     if (btn) btn.classList.toggle("active", k === sec);
   }
-  if (sec === "analytics") {
-    const d = latestAuditPayload || {};
-    drawSeverityPie(d.severe || 0, d.moderate || 0, d.mild || 0);
-    drawCorridorBars(d.records || []);
-  }
-  if (sec === "complaints" || sec === "command") {
-    loadComplaints();
-  }
+  if (sec === "complaints") loadComplaints();
 }
 
 async function doLogin(mode) {
@@ -514,56 +441,72 @@ async function checkSession() {
   if (data.role === "admin") {
     document.getElementById("userPortalSection").classList.add("hidden");
     document.getElementById("adminPortalSection").classList.remove("hidden");
-    showAdminSection("command");
-    await loadLatestAudit();
     await loadComplaints();
   } else {
     document.getElementById("adminPortalSection").classList.add("hidden");
     document.getElementById("userPortalSection").classList.remove("hidden");
+    showUserSection("audit");
     await loadLatestAudit();
     await loadComplaints();
   }
 }
 
 function renderAuditData(d) {
-  latestAuditPayload = d || {};
   document.getElementById("k_total").textContent = d.total_potholes || 0;
-  document.getElementById("k_severe").textContent = d.severe || 0;
-  document.getElementById("k_mod").textContent = d.moderate || 0;
-  document.getElementById("k_depth").textContent = d.avg_depth_cm ?? "0.0";
+  document.getElementById("k_sev150").textContent = d.severe_in_150m || 0;
+
   const mat = d.material || { volume_m3: 0, coldmix_kg: 0, bags_25kg: 0 };
-  document.getElementById("k_bags").textContent = mat.bags_25kg ?? 0;
   document.getElementById("material_summary").textContent =
     `Estimated Cold-Mix Material: ${mat.bags_25kg} bags (25 kg) | ${mat.coldmix_kg} kg | ${mat.volume_m3} m³ (incl. 15% compaction)`;
 
-  document.getElementById("adm_p_sev").textContent = d.severe || 0;
-  document.getElementById("adm_p_mod").textContent = d.moderate || 0;
-  document.getElementById("adm_p_mild").textContent = d.mild || 0;
-  document.getElementById("adm_p_depth").textContent = d.avg_depth_cm ?? "0.0";
+  if (d.video_url) {
+    const wrap = document.getElementById("video_result_wrap");
+    const vid = document.getElementById("audit_video");
+    const dl = document.getElementById("download_video_link");
+    vid.src = d.video_url;
+    dl.href = d.video_url;
+    wrap.classList.remove("hidden");
+  }
+
+  if (d.chart_url) {
+    document.getElementById("u_analytics_chart_img").src = d.chart_url;
+  }
 
   const recs = d.records || [];
-  drawSeverityPie(d.severe || 0, d.moderate || 0, d.mild || 0);
-  drawCorridorBars(recs);
-
-  if (d.route_name) {
-    document.getElementById("cmp_route").value = d.route_name;
-    document.getElementById("cmp_km").value = d.route_distance_km || 2.5;
-    document.getElementById("adm_map_label").textContent = `Route: ${d.route_name} (${d.route_distance_km || 2.5} km) — ${d.ward || "General Ward"}`;
-    document.getElementById("adm_gmaps_frame").src =
-      `https://maps.google.com/maps?q=${encodeURIComponent(d.route_name)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-  }
-  if (d.ward) document.getElementById("cmp_ward").value = d.ward;
-
-  if (d.video_url) {
-    const vid = document.getElementById("audit_video");
-    vid.src = d.video_url;
-    vid.classList.remove("hidden");
-  }
-
   document.getElementById("records_head").innerHTML = COLS.map(c => `<th>${c}</th>`).join("");
   document.getElementById("records_body").innerHTML = recs.length
     ? recs.map(r => `<tr>${COLS.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="${COLS.length}">No pothole records yet.</td></tr>`;
+
+  const routeName = d.route_name || "Not Entered Yet";
+  const distKm = Number(d.route_distance_km || 2.5).toFixed(2);
+  document.getElementById("u_map_route_lbl").textContent = routeName;
+  document.getElementById("u_map_dist_lbl").textContent = `${distKm} km`;
+  document.getElementById("u_map_pins_lbl").textContent = String(recs.length);
+
+  if (d.route_name) {
+    document.getElementById("cmp_route").value = d.route_name;
+    document.getElementById("cmp_km").value = d.route_distance_km || 2.5;
+    document.getElementById("u_map_intel").innerHTML = `
+      <div><strong>Road Segment, Google Maps &amp; Safety Intelligence (${d.source_video || "Dashcam Video"})</strong></div>
+      <div>• <strong>Route on Map:</strong> ${routeName} (${distKm} km)</div>
+      <div>• <strong>Detected Potholes from Video:</strong> ${recs.length} <em>(Severe: ${d.severe || 0} | Moderate: ${d.moderate || 0} | Mild: ${d.mild || 0})</em></div>
+      <div>• <strong>Average Cavity Depth:</strong> ${d.avg_depth_cm ?? 0} cm | <strong>Average Severity Score:</strong> ${d.avg_severity_score ?? 0} / 100</div>
+    `;
+    document.getElementById("u_gmaps_frame").src =
+      `https://maps.google.com/maps?q=${encodeURIComponent(d.route_name)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+  }
+  if (d.ward) document.getElementById("cmp_ward").value = d.ward;
+
+  const coordsBox = document.getElementById("u_mapped_coords_box");
+  if (recs.length) {
+    const items = recs.map(r =>
+      `<li><strong>Pothole #${r["ID"]}</strong> — ${r["Severity"]} (Score: ${r["Severity Score"]}/100, Depth: ${r["Depth (cm)"]} cm) @ <code>(${r["Latitude"]}, ${r["Longitude"]})</code></li>`
+    ).join("");
+    coordsBox.innerHTML = `<strong>Mapped Pothole Coordinates Along Route:</strong><ul class="coords-list">${items}</ul>`;
+  } else {
+    coordsBox.innerHTML = "";
+  }
 }
 
 async function loadLatestAudit() {
@@ -587,7 +530,8 @@ async function runAudit() {
   fd.append("cam_pitch", document.getElementById("cam_pitch").value);
 
   const st = document.getElementById("audit_status");
-  st.textContent = "Running AI pothole audit...";
+  st.style.color = "#1e293b";
+  st.textContent = "Running AI pothole audit & 3D severity profiling...";
   const res = await fetch("/api/audit", { method: "POST", headers: authHeaders(), body: fd });
   const data = await res.json();
   if (!res.ok) {
@@ -615,11 +559,91 @@ async function raiseComplaint() {
   const data = await res.json();
   const msg = document.getElementById("cmp_msg");
   msg.style.color = res.ok ? "#16a34a" : "#dc2626";
-  msg.textContent = res.ok ? `Complaint saved (${data.complaint.record_count} records).` : (data.detail || "Failed");
-  if (res.ok) await loadComplaints();
+  msg.textContent = res.ok ? `Complaint saved for route "${data.complaint.route_name}" (${data.complaint.record_count} records).` : (data.detail || "Failed");
+  if (res.ok) {
+    await loadComplaints();
+    if (data.complaint && data.complaint.slug) {
+      document.getElementById("complaintSelect").value = data.complaint.slug;
+      inspectSelectedComplaint();
+    }
+  }
 }
 
-function renderComplaintCard(c, isAdminView) {
+function inspectSelectedComplaint() {
+  const slug = document.getElementById("complaintSelect").value;
+  const box = document.getElementById("inspectedComplaintBox");
+  const c = cachedComplaints.find(x => x.slug === slug);
+  if (!c) {
+    box.classList.add("hidden");
+    return;
+  }
+  const recs = c.records || [];
+  const sev150 = c.severe_in_150m ?? c.severe_count ?? 0;
+  const riskBanner = sev150 > 5
+    ? `<div style="color:#b91c1c;font-weight:700;margin:8px 0;">🚨 CRITICAL ROADWAY HAZARD (55 km/h Speed Corridor Risk): Detected ${sev150} Severe Potholes within the 150-meter stopping distance window! Immediate patching required.</div>`
+    : `<div style="color:#15803d;font-weight:700;margin:8px 0;">✅ Speed Corridor Safe: Severe potholes in 150m range (${sev150}) are within safe municipal thresholds.</div>`;
+
+  const tableRows = recs.length
+    ? recs.map(r => `<tr>${COLS.map(col => `<td>${r[col] ?? ""}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="${COLS.length}">No saved pothole records.</td></tr>`;
+
+  box.classList.remove("hidden");
+  box.innerHTML = `
+    <div style="border-top:1px solid #cbd5e1; padding-top:14px;">
+      <h3>📁 Raised Complaint Details — ${c.route_name}</h3>
+      <ul style="font-size:13.5px; line-height:1.7;">
+        <li><strong>Route Name:</strong> ${c.route_name} | <strong>Route Distance:</strong> ${Number(c.route_distance_km || 0).toFixed(2)} km | <strong>Raised At:</strong> <code>${c.raised_at}</code></li>
+        <li><strong>Saved Route Folder:</strong> <code>${c.saved_folder || ("complaints/" + c.slug)}</code></li>
+        <li><strong>Included Sections:</strong>
+          <ol style="margin:4px 0 4px 18px;">
+            <li><strong>Video Inspection Studio</strong> <em>(3D Video Audit &amp; Player, Route &amp; Distance Prompt)</em></li>
+            <li><strong>Municipal CSV &amp; Civic Hub</strong> <em>(Pothole Table &amp; CSV Export — <strong>${recs.length}</strong> records)</em></li>
+            <li><strong>Map, Pie &amp; Safety Analytics</strong> <em>(Google Maps Route View, Severity Pie &amp; Road Graphs)</em></li>
+          </ol>
+        </li>
+      </ul>
+
+      <h4>📋 Smart City Road Audit Report (${c.source_video || "dashcam_video.mp4"})</h4>
+      <ul style="font-size:13.5px; line-height:1.7;">
+        <li><strong>Route:</strong> ${c.route_name} | <strong>Distance:</strong> ${Number(c.route_distance_km || 0).toFixed(2)} km</li>
+        <li><strong>Potholes Detected in Input Video:</strong> ${recs.length} <em>(Avg Severity Score: <strong>${c.avg_severity_score ?? 0}/100</strong>)</em></li>
+        <li><strong>🔴 Severe Hazards:</strong> ${c.severe_count ?? 0} <em>(In 150m range: <strong>${sev150}</strong>)</em></li>
+        <li><strong>🟡 Moderate Deficiencies:</strong> ${c.moderate_count ?? 0}</li>
+        <li><strong>🟢 Mild Deficiencies:</strong> ${c.mild_count ?? 0}</li>
+      </ul>
+      ${riskBanner}
+
+      <div style="margin-top:14px;">
+        <div class="video-box-tag">Saved Pothole Table for Selected Route</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>${COLS.map(col => `<th>${col}</th>`).join("")}</tr></thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      ${c.chart_url ? `
+      <div style="margin-top:16px;">
+        <div class="video-box-tag">Saved Severity Pie &amp; Road Analytics Chart</div>
+        <img class="chart-img" src="${c.chart_url}" alt="Saved Severity Pie & Road Analytics Chart" />
+      </div>` : ""}
+
+      <div style="margin-top:16px;">
+        <div class="video-box-tag">Saved CSV Work Order File</div>
+        <div><a href="${c.csv_url}" download="${c.csv_filename || (c.slug + '_work_order.csv')}">${c.csv_filename || (c.slug + '_work_order.csv')}</a></div>
+      </div>
+
+      ${c.video_url ? `
+      <div style="margin-top:16px;">
+        <div class="video-box-tag">Saved Annotated Video</div>
+        <video controls src="${c.video_url}"></video>
+      </div>` : ""}
+    </div>
+  `;
+}
+
+function renderAdminTicketCard(c) {
   const bags = (c.material && c.material.bags_25kg) ?? 0;
   const dlpBadge = c.dlp_repeat_flag ? `<span class="badge dlp">DLP / Repeat Watch (#${c.submission_count || 1})</span>` : "";
   const proof = c.after_proof;
@@ -638,25 +662,24 @@ function renderComplaintCard(c, isAdminView) {
       ${proof && proof.proof_image_url ? `<div style="margin-top:8px"><img src="${proof.proof_image_url}" alt="After Proof" style="max-width:320px;border-radius:8px;border:1px solid #cbd5e1" /></div>` : ""}
       <div style="margin-top:8px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
         <a href="${c.csv_url}" download>Download CSV</a>
-        <label style="font-size:12px">After-Repair Photo/Video: <input type="file" id="proof_${isAdminView ? "adm_" : ""}${c.slug}" accept="image/*,video/*" /></label>
-        <button class="secondary" onclick="uploadProof('${c.slug}', '${isAdminView ? "adm_" : ""}')">Verify After Proof</button>
+        <label style="font-size:12px">After-Repair Photo/Video: <input type="file" id="proof_adm_${c.slug}" accept="image/*,video/*" /></label>
+        <button class="secondary" onclick="uploadProof('${c.slug}')">Verify After Proof</button>
       </div>
-      ${isAdminView ? `
-        <div class="row" style="margin-top:10px">
-          <select id="st_${c.slug}">
-            <option value="Open" ${c.status==="Open"?"selected":""}>Open</option>
-            <option value="In Progress" ${c.status==="In Progress"?"selected":""}>In Progress</option>
-            <option value="Resolved" ${c.status==="Resolved"?"selected":""}>Resolved</option>
-          </select>
-          <input id="ct_${c.slug}" placeholder="Assign contractor" value="${c.contractor || ""}" />
-          <input id="rm_${c.slug}" placeholder="Admin remark" value="${c.admin_remark || ""}" />
-          <button class="admin-btn" onclick="updateStatus('${c.slug}')">Save Action</button>
-        </div>` : ""}
+      <div class="row" style="margin-top:10px">
+        <select id="st_${c.slug}">
+          <option value="Open" ${c.status==="Open"?"selected":""}>Open</option>
+          <option value="In Progress" ${c.status==="In Progress"?"selected":""}>In Progress</option>
+          <option value="Resolved" ${c.status==="Resolved"?"selected":""}>Resolved</option>
+        </select>
+        <input id="ct_${c.slug}" placeholder="Assign contractor" value="${c.contractor || ""}" />
+        <input id="rm_${c.slug}" placeholder="Admin remark" value="${c.admin_remark || ""}" />
+        <button class="admin-btn" onclick="updateStatus('${c.slug}')">Save Action</button>
+      </div>
     </div>`;
 }
 
-async function uploadProof(slug, prefix) {
-  const inp = document.getElementById("proof_" + prefix + slug);
+async function uploadProof(slug) {
+  const inp = document.getElementById("proof_adm_" + slug);
   if (!inp || !inp.files.length) return;
   const fd = new FormData();
   fd.append("proof", inp.files[0]);
@@ -673,19 +696,25 @@ async function loadComplaints() {
   if (!res.ok) return;
   const data = await res.json();
   const list = data.complaints || [];
+  cachedComplaints = list;
 
-  const box = document.getElementById("complaints_list");
-  if (box) {
-    box.innerHTML = list.length
-      ? list.map(c => renderComplaintCard(c, false)).join("")
-      : "<p>No complaints raised yet.</p>";
+  const listSummary = document.getElementById("raised_files_summary");
+  const sel = document.getElementById("complaintSelect");
+  if (listSummary && sel) {
+    const prevVal = sel.value;
+    if (!list.length) {
+      listSummary.innerHTML = "<strong>📂 Raised Complaint Files:</strong> No complaints raised yet.";
+      sel.innerHTML = `<option value="">No raised complaints yet</option>`;
+    } else {
+      listSummary.innerHTML = `<strong>📂 Raised Complaint Files (Click / Select Below to Inspect)</strong><ul>` +
+        list.map(c => `<li><strong>${c.route_name} [${c.slug}]</strong></li>`).join("") + `</ul>`;
+      sel.innerHTML = list.map(c => `<option value="${c.slug}">${c.route_name} [${c.slug}]</option>`).join("");
+      if (prevVal && list.some(c => c.slug === prevVal)) sel.value = prevVal;
+      inspectSelectedComplaint();
+    }
   }
 
   if (data.role === "admin") {
-    document.getElementById("adm_raised_list").innerHTML = list.length
-      ? list.map(c => renderComplaintCard(c, true)).join("")
-      : "<p>No raised route complaints yet.</p>";
-
     document.getElementById("adm_total").textContent = list.length;
     document.getElementById("adm_active").textContent = list.filter(c => c.status !== "Resolved").length;
     document.getElementById("adm_resolved").textContent = list.filter(c => c.status === "Resolved").length;
@@ -707,7 +736,7 @@ async function loadComplaints() {
     );
 
     document.getElementById("admin_complaints_list").innerHTML = filtered.length
-      ? filtered.map(c => renderComplaintCard(c, true)).join("")
+      ? filtered.map(c => renderAdminTicketCard(c)).join("")
       : "<p>No complaints match the active filters.</p>";
 
     document.getElementById("admin_users_body").innerHTML = (data.users || [])
