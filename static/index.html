@@ -55,6 +55,42 @@
     .hidden { display: none !important; }
     video { width: 100%; max-height: 440px; border-radius: 10px; background: #000; margin-top: 10px; }
     .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
+  
+    .adm-menu-wrap { position: relative; margin-bottom: 14px; }
+    .adm-menu-btn {
+      background: #0f2444 !important; color: #fff !important;
+      border: 1px solid #1e3a8a !important; border-radius: 8px !important;
+      padding: 9px 14px !important; font-weight: 700 !important;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .adm-drawer {
+      background: #0b2244; border: 2px solid #2563eb; border-radius: 12px;
+      padding: 12px; margin-top: 10px; max-width: 310px; color: #fff;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    }
+    .adm-drawer-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.16);
+    }
+    .adm-drawer-close {
+      background: rgba(255,255,255,0.14) !important; color: #fff !important;
+      padding: 4px 10px !important; font-size: 12px !important; border-radius: 6px !important;
+    }
+    .adm-sec {
+      background: #1d5fd6; border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    }
+    .adm-sec-title {
+      width: 100%; background: transparent !important; color: #e2e8f0 !important;
+      padding: 4px 4px 8px 4px !important; font-size: 13px !important; font-weight: 600 !important;
+      display: flex; justify-content: space-between; align-items: center; text-align: left;
+    }
+    .adm-sub-btn {
+      width: 100%; background: #ffffff !important; color: #0f172a !important;
+      border-radius: 8px !important; padding: 9px 12px !important; margin-top: 6px;
+      text-align: left !important; font-weight: 600 !important; font-size: 13px !important;
+    }
+    .adm-sub-btn.active-sub { outline: 2px solid #0f2444; background: #eff6ff !important; }
+
   </style>
 </head>
 <body>
@@ -174,6 +210,53 @@
       </div>
 
       <div id="tab_admin" class="card admin-card hidden">
+        <div class="adm-menu-wrap">
+          <button type="button" class="adm-menu-btn" onclick="toggleAdminDrawer()">&#9776; Menu</button>
+          <div id="admDrawer" class="adm-drawer hidden">
+            <div class="adm-drawer-top">
+              <span style="font-size:12px;font-weight:700;letter-spacing:0.04em;">ADMIN DRAWER</span>
+              <button type="button" class="adm-drawer-close" onclick="toggleAdminDrawer()">&#10005; Close</button>
+            </div>
+
+            <div class="adm-sec">
+              <button type="button" class="adm-sec-title" onclick="toggleDrawerSec('sec_cmd')">
+                <span>Admin Command &amp; Overview</span><span id="arr_sec_cmd">&#9660;</span>
+              </button>
+              <div id="sec_cmd">
+                <button type="button" id="admNav_overview" class="adm-sub-btn active-sub" onclick="selectAdminSection('overview')">&#8226; Corridor Tickets, Filters &amp; Proof</button>
+              </div>
+            </div>
+
+            <div class="adm-sec">
+              <button type="button" class="adm-sec-title" onclick="toggleDrawerSec('sec_csv')">
+                <span>Municipal CSV &amp; Civic Hub</span><span id="arr_sec_csv">&#9660;</span>
+              </button>
+              <div id="sec_csv">
+                <button type="button" id="admNav_csv" class="adm-sub-btn" onclick="selectAdminSection('csv')">&#8226; Pothole Table &amp; CSV Export</button>
+              </div>
+            </div>
+
+            <div class="adm-sec">
+              <button type="button" class="adm-sec-title" onclick="toggleDrawerSec('sec_ana')">
+                <span>Map, Pie &amp; Safety Analytics</span><span id="arr_sec_ana">&#9660;</span>
+              </button>
+              <div id="sec_ana">
+                <button type="button" id="admNav_map" class="adm-sub-btn" onclick="selectAdminSection('map')">&#8226; Google Maps Route View</button>
+                <button type="button" id="admNav_pie" class="adm-sub-btn" onclick="selectAdminSection('pie')">&#8226; Severity Pie &amp; Road Graphs</button>
+              </div>
+            </div>
+
+            <div class="adm-sec" style="margin-bottom:0;">
+              <button type="button" class="adm-sec-title" onclick="toggleDrawerSec('sec_cmp')">
+                <span>Complaint Section</span><span id="arr_sec_cmp">&#9660;</span>
+              </button>
+              <div id="sec_cmp">
+                <button type="button" id="admNav_complaints" class="adm-sub-btn" onclick="selectAdminSection('complaints')">&#8226; Raised Route Complaints</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <h2>Admin Command &amp; Contractor Accountability Dashboard</h2>
         <div class="kpis" style="margin-top:12px">
           <div class="kpi"><div>Total Corridor Tickets</div><div class="val" id="adm_total">0</div></div>
@@ -204,7 +287,43 @@
           </div>
         </div>
 
-        <div id="admin_complaints_list"></div>
+                <div id="adm_sub_overview">
+          <div id="admin_complaints_list"></div>
+        </div>
+
+        <div id="adm_sub_csv" class="hidden">
+          <h3>Pothole Table &amp; CSV Export</h3>
+          <div id="adm_material_summary" class="msg" style="color:#0f766e; margin-bottom:8px;"></div>
+          <a href="/outputs/municipal_work_order.csv" download>Download CSV Work Order</a>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr id="adm_records_head"></tr></thead>
+              <tbody id="adm_records_body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adm_sub_analytics" class="hidden">
+          <div id="adm_map_box" style="margin-bottom:16px;">
+            <h3>Google Maps Route View</h3>
+            <p id="adm_map_info" class="msg" style="color:var(--muted)"></p>
+            <iframe id="adm_gmaps_frame" width="100%" height="360" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+          </div>
+          <div id="adm_pie_box">
+            <h3>Severity Pie &amp; Road Graphs</h3>
+            <div class="kpis" style="margin-top:8px">
+              <div class="kpi"><div>Severe</div><div class="val" id="adm_sev_cnt" style="color:#dc2626">0</div></div>
+              <div class="kpi"><div>Moderate</div><div class="val" id="adm_mod_cnt" style="color:#d97706">0</div></div>
+              <div class="kpi"><div>Mild</div><div class="val" id="adm_mild_cnt" style="color:#16a34a">0</div></div>
+              <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="adm_avg_depth">0.0</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm_sub_complaints" class="hidden">
+          <h3>Raised Route Complaints</h3>
+          <div id="adm_raised_complaints_list"></div>
+        </div>
 
         <hr style="margin:20px 0; border:none; border-top:1px solid #fed7aa;" />
         <h3>Registered Portal Accounts</h3>
