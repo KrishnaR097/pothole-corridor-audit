@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pothole Corridor Audit Portal</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --admin: #7c2d12;
+      --admin-bg: #fff7ed;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(120deg, #0f172a, #1e3a8a);
+      color: #fff; padding: 18px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #cbd5e1; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input, textarea, button {
+      font-family: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--border); padding: 9px 12px;
+    }
+    button { cursor: pointer; background: var(--primary); color: #fff; border: none; font-weight: 600; }
+    button.secondary { background: #334155; }
+    button.ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    button.admin-btn { background: var(--admin); }
+    .container { max-width: 1220px; margin: 24px auto; padding: 0 18px 48px; }
+    .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.05); margin-bottom: 18px; }
+    .admin-card { border-color: #fed7aa; background: var(--admin-bg); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .val { font-size: 24px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tabs button { background: #e2e8f0; color: var(--text); }
+    .tabs button.active { background: var(--primary); color: #fff; }
+    .tabs button.admin-tab.active { background: var(--admin); color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e40af; }
+    .badge.admin { background: #ffedd5; color: #9a3412; }
+    .badge.dlp { background: #fee2e2; color: #991b1b; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .hidden { display: none !important; }
+    video { width: 100%; max-height: 440px; border-radius: 10px; background: #000; margin-top: 10px; }
+    .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="t_title">Pothole Corridor Audit Portal</h1>
+      <p id="t_subtitle">Smart City Road Hazard Detection, Work Orders &amp; Admin Accountability</p>
+    </div>
+    <div class="controls">
+      <select id="langSelect" onchange="applyLang()">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+      </select>
+      <span id="sessionBadge" class="badge hidden"></span>
+      <button id="logoutBtn" class="ghost hidden" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="authSection">
+      <div class="auth-grid">
+        <div class="card">
+          <h2 id="t_user_login">User Login</h2>
+          <p class="msg" style="color:var(--muted)">Inspector / Citizen access (Demo: <code>user</code> / <code>user123</code>)</p>
+          <div class="field"><label>Username</label><input id="user_username" placeholder="user" /></div>
+          <div class="field"><label>Password</label><input id="user_password" type="password" placeholder="••••••" /></div>
+          <button onclick="doLogin('user')" id="t_user_btn">Sign in as User</button>
+          <div id="user_auth_msg" class="msg"></div>
+
+          <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+          <h3>New User Sign-Up</h3>
+          <div class="row">
+            <input id="signup_user" placeholder="Choose username" />
+            <input id="signup_pass" type="password" placeholder="Choose password" />
+          </div>
+          <button class="secondary" style="margin-top:10px" onclick="doSignup()">Create User Account</button>
+          <div id="signup_msg" class="msg"></div>
+        </div>
+
+        <div class="card admin-card">
+          <h2 id="t_admin_login">Admin Login</h2>
+          <p class="msg" style="color:var(--muted)">Municipal Authority access (Demo: <code>admin</code> / <code>pwd</code>)</p>
+          <div class="field"><label>Admin Username</label><input id="admin_username" placeholder="admin" /></div>
+          <div class="field"><label>Admin Password</label><input id="admin_password" type="password" placeholder="••••••" /></div>
+          <button class="admin-btn" onclick="doLogin('admin')" id="t_admin_btn">Sign in as Admin</button>
+          <div id="admin_auth_msg" class="msg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="portalSection" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><div>Total Potholes</div><div class="val" id="k_total">0</div></div>
+        <div class="kpi"><div>Severe</div><div class="val" id="k_severe" style="color:#dc2626">0</div></div>
+        <div class="kpi"><div>Moderate</div><div class="val" id="k_mod" style="color:#d97706">0</div></div>
+        <div class="kpi"><div>Avg Depth (cm)</div><div class="val" id="k_depth">0.0</div></div>
+        <div class="kpi"><div>Cold-Mix (25kg Bags)</div><div class="val" id="k_bags" style="color:#0f766e">0</div></div>
+      </div>
+
+      <div class="tabs">
+        <button id="tabBtn_audit" class="active" onclick="showTab('audit')">Video Audit</button>
+        <button id="tabBtn_table" onclick="showTab('table')">CSV &amp; Records</button>
+        <button id="tabBtn_complaints" onclick="showTab('complaints')">Complaints</button>
+        <button id="tabBtn_admin" class="admin-tab hidden" onclick="showTab('admin')">Admin Dashboard</button>
+      </div>
+
+      <div id="tab_audit" class="card">
+        <h2>Dashcam Video Inspection</h2>
+        <div class="row">
+          <div class="field"><label>Route Name</label><input id="route_name" placeholder="e.g., Majestic to KR Market, Bengaluru" /></div>
+          <div class="field"><label>Ward / Zone</label>
+            <select id="ward_select">
+              <option value="General Ward">General Ward</option>
+              <option value="A-Ward">A-Ward</option>
+              <option value="K-West">K-West</option>
+              <option value="Ward 118 - Chickpet">Ward 118 - Chickpet</option>
+              <option value="Ward 120 - Kempapura">Ward 120 - Kempapura</option>
+            </select>
+          </div>
+          <div class="field"><label>Route Distance (km)</label><input id="route_km" type="number" step="0.1" value="2.5" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Camera Height (m)</label><input id="cam_h" type="number" step="0.1" value="1.2" /></div>
+          <div class="field"><label>Camera FOV (deg)</label><input id="cam_fov" type="number" step="1" value="65" /></div>
+          <div class="field"><label>Camera Pitch (deg)</label><input id="cam_pitch" type="number" step="1" value="10" /></div>
+        </div>
+        <div class="field"><label>Upload Dashcam Video (.mp4)</label><input id="video_file" type="file" accept="video/*" /></div>
+        <button onclick="runAudit()">Run AI Pothole Audit</button>
+        <div id="audit_status" class="msg"></div>
+        <video id="audit_video" controls class="hidden"></video>
+      </div>
+
+      <div id="tab_table" class="card hidden">
+        <h2>Detected Pothole Work Order Table</h2>
+        <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:8px;"></div>
+        <a id="csv_download_link" href="/outputs/municipal_work_order.csv" download>Download CSV Work Order</a>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr id="records_head"></tr></thead>
+            <tbody id="records_body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab_complaints" class="card hidden">
+        <h2>Raise &amp; Track Route Complaints</h2>
+        <div class="row">
+          <div class="field"><label>Route Name</label><input id="cmp_route" placeholder="e.g., Majestic to KR Market, Bengaluru" /></div>
+          <div class="field"><label>Ward / Zone</label><input id="cmp_ward" value="General Ward" /></div>
+          <div class="field"><label>Distance (km)</label><input id="cmp_km" type="number" step="0.1" value="2.5" /></div>
+        </div>
+        <div class="field"><label>Notes</label><input id="cmp_notes" placeholder="Optional hazard notes" /></div>
+        <button onclick="raiseComplaint()">Raise Complaint With Latest Audit Records</button>
+        <div id="cmp_msg" class="msg"></div>
+        <div id="complaints_list" style="margin-top:18px"></div>
+      </div>
+
+      <div id="tab_admin" class="card admin-card hidden">
+        <h2>Admin Command &amp; Contractor Accountability Dashboard</h2>
+        <div class="kpis" style="margin-top:12px">
+          <div class="kpi"><div>Total Corridor Tickets</div><div class="val" id="adm_total">0</div></div>
+          <div class="kpi"><div>Open / In Progress</div><div class="val" id="adm_active" style="color:#d97706">0</div></div>
+          <div class="kpi"><div>Resolved</div><div class="val" id="adm_resolved" style="color:#16a34a">0</div></div>
+          <div class="kpi"><div>DLP / Repeat Flags</div><div class="val" id="adm_dlp" style="color:#dc2626">0</div></div>
+        </div>
+
+        <div class="row" style="margin-bottom:14px">
+          <div class="field">
+            <label>Filter by Status</label>
+            <select id="adm_status_filter" onchange="loadComplaints()">
+              <option value="ALL">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Filter by Ward</label>
+            <select id="adm_ward_filter" onchange="loadComplaints()">
+              <option value="ALL">All Wards</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Minimum Severe Potholes</label>
+            <input id="adm_min_severe" type="number" min="0" value="0" oninput="loadComplaints()" />
+          </div>
+        </div>
+
+        <div id="admin_complaints_list"></div>
+
+        <hr style="margin:20px 0; border:none; border-top:1px solid #fed7aa;" />
+        <h3>Registered Portal Accounts</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Username</th><th>Role</th><th>Name</th></tr></thead>
+            <tbody id="admin_users_body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const I18N = {
+  en: {
+    title: "Pothole Corridor Audit Portal",
+    sub: "Smart City Road Hazard Detection, Work Orders & Admin Accountability",
+    userLogin: "User Login",
+    adminLogin: "Admin Login",
+    userBtn: "Sign in as User",
+    adminBtn: "Sign in as Admin",
+  },
+  kn: {
+    title: "ಗುಂಡಿ ಕಾರಿಡಾರ್ ಆಡಿಟ್ ಪೋರ್ಟಲ್",
+    sub: "ಸ್ಮಾರ್ಟ್ ಸಿಟಿ ರಸ್ತೆ ಅಪಾಯ ಪತ್ತೆ, ದೂರು ಮತ್ತು ನಿರ್ವಾಹಕ ಮೇಲ್ವಿಚಾರಣೆ",
+    userLogin: "ಬಳಕೆದಾರ ಲಾಗಿನ್ (User Login)",
+    adminLogin: "ನಿರ್ವಾಹಕ ಲಾಗಿನ್ (Admin Login)",
+    userBtn: "ಬಳಕೆದಾರರಾಗಿ ಲಾಗಿನ್ ಮಾಡಿ",
+    adminBtn: "ನಿರ್ವಾಹಕರಾಗಿ ಲಾಗಿನ್ ಮಾಡಿ",
+  },
+  hi: {
+    title: "पॉटहोल कॉरिडोर ऑडिट पोर्टल",
+    sub: "स्मार्ट सिटी सड़क गड्ढा पहचान, शिकायत और एडमिन जवाबदेही डैशबोर्ड",
+    userLogin: "यूज़र लॉगिन (User Login)",
+    adminLogin: "एडमिन लॉगिन (Admin Login)",
+    userBtn: "यूज़र के रूप में लॉगिन करें",
+    adminBtn: "एडमिन के रूप में लॉगिन करें",
+  }
+};
+
+let currentUser = null;
+const COLS = ["ID","Severity","Severity Score","Depth (cm)","Width (cm)","Length (cm)","Distance (m)","Latitude","Longitude","In Ego Lane","Source Video","Timestamp"];
+
+function applyLang() {
+  const l = I18N[document.getElementById("langSelect").value] || I18N.en;
+  document.getElementById("t_title").textContent = l.title;
+  document.getElementById("t_subtitle").textContent = l.sub;
+  document.getElementById("t_user_login").textContent = l.userLogin;
+  document.getElementById("t_admin_login").textContent = l.adminLogin;
+  document.getElementById("t_user_btn").textContent = l.userBtn;
+  document.getElementById("t_admin_btn").textContent = l.adminBtn;
+}
+
+function authHeaders() {
+  const tok = localStorage.getItem("audit_token");
+  return tok ? { "Authorization": "Bearer " + tok } : {};
+}
+
+async function doLogin(mode) {
+  const u = document.getElementById(mode + "_username").value;
+  const p = document.getElementById(mode + "_password").value;
+  const msgEl = document.getElementById(mode + "_auth_msg");
+  msgEl.textContent = "";
+  const res = await fetch("/api/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p, login_mode: mode })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    msgEl.style.color = "#dc2626";
+    msgEl.textContent = data.detail || "Login failed";
+    return;
+  }
+  localStorage.setItem("audit_token", data.token);
+  await checkSession();
+}
+
+async function doSignup() {
+  const u = document.getElementById("signup_user").value;
+  const p = document.getElementById("signup_pass").value;
+  const msgEl = document.getElementById("signup_msg");
+  const res = await fetch("/api/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p })
+  });
+  const data = await res.json();
+  msgEl.style.color = res.ok ? "#16a34a" : "#dc2626";
+  msgEl.textContent = data.message || data.detail;
+}
+
+function logout() {
+  localStorage.removeItem("audit_token");
+  document.cookie = "audit_session=; Max-Age=0; path=/";
+  currentUser = null;
+  document.getElementById("portalSection").classList.add("hidden");
+  document.getElementById("authSection").classList.remove("hidden");
+  document.getElementById("sessionBadge").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  document.getElementById("tabBtn_admin").classList.add("hidden");
+}
+
+async function checkSession() {
+  const res = await fetch("/api/me", { headers: authHeaders() });
+  const data = await res.json();
+  if (!data.authenticated) return;
+  currentUser = data;
+  document.getElementById("authSection").classList.add("hidden");
+  document.getElementById("portalSection").classList.remove("hidden");
+  const badge = document.getElementById("sessionBadge");
+  badge.textContent = `${data.username} (${data.role.toUpperCase()})`;
+  badge.className = data.role === "admin" ? "badge admin" : "badge";
+  badge.classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.remove("hidden");
+  document.getElementById("tabBtn_admin").classList.toggle("hidden", data.role !== "admin");
+  await loadLatestAudit();
+  await loadComplaints();
+  if (data.role === "admin") showTab("admin");
+}
+
+function showTab(name) {
+  for (const t of ["audit", "table", "complaints", "admin"]) {
+    const el = document.getElementById("tab_" + t);
+    const btn = document.getElementById("tabBtn_" + t);
+    if (el) el.classList.toggle("hidden", t !== name);
+    if (btn) btn.classList.toggle("active", t === name);
+  }
+  if (name === "complaints" || name === "admin") loadComplaints();
+}
+
+function renderAuditData(d) {
+  document.getElementById("k_total").textContent = d.total_potholes || 0;
+  document.getElementById("k_severe").textContent = d.severe || 0;
+  document.getElementById("k_mod").textContent = d.moderate || 0;
+  document.getElementById("k_depth").textContent = d.avg_depth_cm ?? "0.0";
+  const mat = d.material || { volume_m3: 0, coldmix_kg: 0, bags_25kg: 0 };
+  document.getElementById("k_bags").textContent = mat.bags_25kg ?? 0;
+  document.getElementById("material_summary").textContent =
+    `Estimated Cold-Mix Material: ${mat.bags_25kg} bags (25 kg) | ${mat.coldmix_kg} kg | ${mat.volume_m3} m³ (incl. 15% compaction)`;
+
+  if (d.video_url) {
+    const vid = document.getElementById("audit_video");
+    vid.src = d.video_url;
+    vid.classList.remove("hidden");
+  }
+  if (d.route_name) {
+    document.getElementById("cmp_route").value = d.route_name;
+    document.getElementById("cmp_km").value = d.route_distance_km || 2.5;
+  }
+  if (d.ward) {
+    document.getElementById("cmp_ward").value = d.ward;
+  }
+
+  document.getElementById("records_head").innerHTML = COLS.map(c => `<th>${c}</th>`).join("");
+  const recs = d.records || [];
+  document.getElementById("records_body").innerHTML = recs.length
+    ? recs.map(r => `<tr>${COLS.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")
+    : `<tr><td colspan="${COLS.length}">No pothole records yet.</td></tr>`;
+}
+
+async function loadLatestAudit() {
+  const res = await fetch("/api/latest-audit");
+  if (res.ok) renderAuditData(await res.json());
+}
+
+async function runAudit() {
+  const fileInput = document.getElementById("video_file");
+  if (!fileInput.files.length) {
+    document.getElementById("audit_status").textContent = "Please choose a video file first.";
+    return;
+  }
+  const fd = new FormData();
+  fd.append("video", fileInput.files[0]);
+  fd.append("route_name", document.getElementById("route_name").value);
+  fd.append("ward", document.getElementById("ward_select").value);
+  fd.append("route_distance_km", document.getElementById("route_km").value);
+  fd.append("cam_height", document.getElementById("cam_h").value);
+  fd.append("cam_fov", document.getElementById("cam_fov").value);
+  fd.append("cam_pitch", document.getElementById("cam_pitch").value);
+
+  const st = document.getElementById("audit_status");
+  st.textContent = "Running AI pothole audit...";
+  const res = await fetch("/api/audit", { method: "POST", headers: authHeaders(), body: fd });
+  const data = await res.json();
+  if (!res.ok) {
+    st.style.color = "#dc2626";
+    st.textContent = data.detail || "Audit failed.";
+    return;
+  }
+  st.style.color = "#16a34a";
+  st.textContent = `Completed: ${data.total_potholes} potholes detected on ${data.route_name} (${data.ward}).`;
+  renderAuditData(data);
+}
+
+async function raiseComplaint() {
+  const body = {
+    route_name: document.getElementById("cmp_route").value,
+    ward: document.getElementById("cmp_ward").value,
+    route_distance_km: parseFloat(document.getElementById("cmp_km").value || "2.5"),
+    notes: document.getElementById("cmp_notes").value
+  };
+  const res = await fetch("/api/complaints", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  const msg = document.getElementById("cmp_msg");
+  msg.style.color = res.ok ? "#16a34a" : "#dc2626";
+  msg.textContent = res.ok ? `Complaint saved (${data.complaint.record_count} records).` : (data.detail || "Failed");
+  if (res.ok) await loadComplaints();
+}
+
+function renderComplaintCard(c, isAdminView) {
+  const bags = (c.material && c.material.bags_25kg) ?? 0;
+  const dlpBadge = c.dlp_repeat_flag ? `<span class="badge dlp">DLP / Repeat Watch (#${c.submission_count || 1})</span>` : "";
+  const proof = c.after_proof;
+  const proofBadge = proof
+    ? `<span class="badge ${proof.remaining_detections === 0 ? "ok" : "dlp"}">${proof.verdict} (${proof.remaining_detections} left)</span>`
+    : "";
+
+  return `
+    <div class="card" style="margin-bottom:12px">
+      <strong>${c.route_name}</strong> — <span class="badge">${c.ward || "General Ward"}</span>
+      <span class="badge">${c.status}</span> ${dlpBadge} ${proofBadge}
+      <div>Distance: <strong>${c.route_distance_km} km</strong> | Records: <strong>${c.record_count}</strong> | Severe: <strong>${c.severe_count ?? 0}</strong> | Cold-Mix: <strong>${bags} bags</strong></div>
+      <div>Contractor: <code>${c.contractor || "Unassigned"}</code> | Raised by: <code>${c.raised_by}</code> | At: <code>${c.raised_at}</code></div>
+      ${c.notes ? `<div style="margin-top:4px">Notes: ${c.notes}</div>` : ""}
+      ${c.admin_remark ? `<div style="margin-top:4px">Admin Remark: ${c.admin_remark}</div>` : ""}
+      ${proof && proof.proof_image_url ? `<div style="margin-top:8px"><img src="${proof.proof_image_url}" alt="After Proof" style="max-width:320px;border-radius:8px;border:1px solid #cbd5e1" /></div>` : ""}
+      <div style="margin-top:8px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <a href="${c.csv_url}" download>Download CSV</a>
+        <label style="font-size:12px">After-Repair Photo/Video: <input type="file" id="proof_${isAdminView ? "adm_" : ""}${c.slug}" accept="image/*,video/*" /></label>
+        <button class="secondary" onclick="uploadProof('${c.slug}', '${isAdminView ? "adm_" : ""}')">Verify After Proof</button>
+      </div>
+      ${isAdminView ? `
+        <div class="row" style="margin-top:10px">
+          <select id="st_${c.slug}">
+            <option value="Open" ${c.status==="Open"?"selected":""}>Open</option>
+            <option value="In Progress" ${c.status==="In Progress"?"selected":""}>In Progress</option>
+            <option value="Resolved" ${c.status==="Resolved"?"selected":""}>Resolved</option>
+          </select>
+          <input id="ct_${c.slug}" placeholder="Assign contractor" value="${c.contractor || ""}" />
+          <input id="rm_${c.slug}" placeholder="Admin remark" value="${c.admin_remark || ""}" />
+          <button class="admin-btn" onclick="updateStatus('${c.slug}')">Save Action</button>
+        </div>` : ""}
+    </div>`;
+}
+
+async function uploadProof(slug, prefix) {
+  const inp = document.getElementById("proof_" + prefix + slug);
+  if (!inp || !inp.files.length) return;
+  const fd = new FormData();
+  fd.append("proof", inp.files[0]);
+  await fetch(`/api/complaints/${slug}/after-proof`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: fd
+  });
+  await loadComplaints();
+}
+
+async function loadComplaints() {
+  const res = await fetch("/api/complaints", { headers: authHeaders() });
+  if (!res.ok) return;
+  const data = await res.json();
+  const list = data.complaints || [];
+
+  const box = document.getElementById("complaints_list");
+  box.innerHTML = list.length
+    ? list.map(c => renderComplaintCard(c, false)).join("")
+    : "<p>No complaints raised yet.</p>";
+
+  if (data.role === "admin") {
+    document.getElementById("adm_total").textContent = list.length;
+    document.getElementById("adm_active").textContent = list.filter(c => c.status !== "Resolved").length;
+    document.getElementById("adm_resolved").textContent = list.filter(c => c.status === "Resolved").length;
+    document.getElementById("adm_dlp").textContent = list.filter(c => c.dlp_repeat_flag).length;
+
+    const wardSel = document.getElementById("adm_ward_filter");
+    const prevWard = wardSel.value || "ALL";
+    const wards = Array.from(new Set(list.map(c => c.ward || "General Ward")));
+    wardSel.innerHTML = `<option value="ALL">All Wards</option>` + wards.map(w => `<option value="${w}">${w}</option>`).join("");
+    if (wards.includes(prevWard)) wardSel.value = prevWard;
+
+    const stFilter = document.getElementById("adm_status_filter").value;
+    const wardFilter = wardSel.value;
+    const minSev = parseInt(document.getElementById("adm_min_severe").value || "0", 10) || 0;
+    const filtered = list.filter(c =>
+      (stFilter === "ALL" || c.status === stFilter) &&
+      (wardFilter === "ALL" || (c.ward || "General Ward") === wardFilter) &&
+      ((c.severe_count ?? 0) >= minSev)
+    );
+
+    document.getElementById("admin_complaints_list").innerHTML = filtered.length
+      ? filtered.map(c => renderComplaintCard(c, true)).join("")
+      : "<p>No complaints match the active filters.</p>";
+
+    document.getElementById("admin_users_body").innerHTML = (data.users || [])
+      .map(u => `<tr><td><code>${u.username}</code></td><td>${u.role}</td><td>${u.name}</td></tr>`)
+      .join("");
+  }
+}
+
+async function updateStatus(slug) {
+  const status = document.getElementById("st_" + slug).value;
+  const contractor = document.getElementById("ct_" + slug).value;
+  const admin_remark = document.getElementById("rm_" + slug).value;
+  await fetch(`/api/complaints/${slug}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ status, contractor, admin_remark })
+  });
+  await loadComplaints();
+}
+
+checkSession();
+</script>
+</body>
+</html>
