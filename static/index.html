@@ -3,107 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pothole Corridor Audit Portal</title>
+  <title>Pothole Corridor Audit Portal — Smart City Road Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #eef2f6;
-      --card: #ffffff;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy-950: #091124;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --red-600: #dc2626;
+      --green-600: #16a34a;
+      --admin-900: #431407;
+      --admin-700: #9a3412;
+      --admin-bg: #fffbf5;
       --text: #0f172a;
       --muted: #475569;
-      --primary: #1d4ed8;
-      --navy: #16325b;
-      --admin: #7c2d12;
-      --admin-bg: #fff7ed;
       --border: #cbd5e1;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
     }
+
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* Top Command Header */
     header {
-      background: linear-gradient(90deg, #16325b 0%, #1d4ed8 100%);
-      color: #fff; padding: 18px 24px; border-bottom: 4px solid #f59e0b;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(135deg, var(--navy-950) 0%, #162a52 60%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 16px 28px;
+      border-bottom: 4px solid var(--amber-500);
+      box-shadow: 0 4px 20px rgba(9, 17, 36, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    header h1 { margin: 0; font-size: 20px; }
-    header p { margin: 4px 0 0; font-size: 13px; color: #e2e8f0; }
+    .brand-wrap { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber-500), #ea580c);
+      color: var(--navy-950); font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+    header p { margin: 3px 0 0; font-size: 12px; color: #cbd5e1; }
+
     .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    select, input, textarea, button {
-      font-family: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--border); padding: 9px 12px;
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      background: #ffffff;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    button { cursor: pointer; background: var(--navy); color: #fff; border: none; font-weight: 700; }
-    button.primary { background: var(--primary); }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    header select {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    header select option { color: #0f172a; background: #ffffff; }
+
+    button {
+      font-family: inherit;
+      font-size: 13.5px;
+      border-radius: 9px;
+      padding: 10px 16px;
+      cursor: pointer;
+      background: var(--navy-900);
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
+    button:active { transform: translateY(0); }
+    button.primary { background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); }
+    button.primary:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }
     button.secondary { background: #334155; }
-    button.ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
-    button.admin-btn { background: var(--admin); }
-    .container { max-width: 1240px; margin: 20px auto; padding: 0 18px 48px; }
-    .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+    button.ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 7px 14px;
+    }
+    button.admin-btn { background: linear-gradient(135deg, #9a3412, #7c2d12); }
+
+    .container { max-width: 1260px; margin: 24px auto; padding: 0 20px 56px; }
+
+    /* Auth Portal Cards */
+    .auth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 22px; margin-top: 12px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
     }
-    .admin-card { border-color: #fed7aa; background: var(--admin-bg); }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-card {
+      border: 1px solid #fed7aa;
+      border-top: 4px solid #c2410c;
+      background: var(--admin-bg);
+    }
+    .user-auth-card { border-top: 4px solid var(--blue-600); }
 
-    .kpi-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.03em; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+
+    /* KPI Strip */
+    .kpi-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-bottom: 18px; }
     .kpi-card-left {
-      background: #ffffff; border: 1px solid var(--border); border-left: 5px solid #1d4ed8;
-      border-radius: 10px; padding: 14px 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid var(--blue-600);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
     }
-    .kpi-card-left .val { font-size: 24px; font-weight: 800; color: var(--navy); }
-    .kpi-card-left .lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+    .kpi-card-left.hazard { border-left-color: var(--red-600); }
+    .kpi-card-left .val { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: var(--navy-900); }
+    .kpi-card-left.hazard .val { color: var(--red-600); }
+    .kpi-card-left .lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .kpi { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .kpi .val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi > div:first-child { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 700; color: var(--navy-900); margin-top: 6px; }
 
-    .nav-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    /* Horizontal Section Navigation */
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: #e2e8f0;
+      padding: 6px;
+      border-radius: 12px;
+    }
     .opt-btn {
-      background: #ffffff !important; color: var(--navy) !important;
-      border: 1px solid var(--border) !important; border-radius: 10px !important;
-      padding: 10px 16px !important; font-weight: 700 !important; font-size: 13px !important;
+      background: transparent !important;
+      color: #334155 !important;
+      border: none !important;
+      border-radius: 9px !important;
+      padding: 10px 16px !important;
+      font-weight: 700 !important;
+      font-size: 13px !important;
+      box-shadow: none !important;
     }
+    .opt-btn:hover { background: rgba(255, 255, 255, 0.65) !important; color: var(--navy-900) !important; }
     .opt-btn.active {
-      background: var(--navy) !important; color: #ffffff !important;
-      border-color: var(--navy) !important;
+      background: var(--navy-900) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2) !important;
     }
 
+    /* Data Tables & Severity Pills */
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; font-weight: 700; color: #0f172a; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dbeafe; color: #1e40af; }
-    .badge.admin { background: #ffedd5; color: #9a3412; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 12px; text-align: left; white-space: nowrap; }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      position: sticky;
+      top: 0;
+    }
+    tbody tr:hover { background: #f8fafc; }
+
+    .sev-pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+    }
+    .sev-Severe { background: #fee2e2; color: #991b1b; }
+    .sev-Moderate { background: #fef3c7; color: #92400e; }
+    .sev-Mild { background: #dcfce7; color: #166534; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: #dbeafe; color: #1e40af;
+    }
+    .badge.admin { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .badge.dlp { background: #fee2e2; color: #991b1b; }
     .badge.ok { background: #dcfce7; color: #166534; }
     .hidden { display: none !important; }
 
+    /* Video HUD Frame */
     .video-box {
-      background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 14px; margin-top: 14px;
+      background: #091124;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
     }
     .video-box-tag {
-      display: inline-block; font-size: 12px; font-weight: 600; color: #334155;
-      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 8px; margin-bottom: 8px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 700; color: #e2e8f0;
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 6px; padding: 4px 10px; margin-bottom: 8px;
+      text-transform: uppercase; letter-spacing: 0.04em;
     }
-    video { width: 100%; max-height: 460px; border-radius: 10px; background: #000; display: block; }
+    .video-box-tag.light {
+      color: #1e293b; background: #f1f5f9; border-color: #cbd5e1;
+    }
+    video { width: 100%; max-height: 480px; border-radius: 8px; background: #000; display: block; }
+
     .download-bar-btn {
       display: block; width: 100%; text-align: center; text-decoration: none;
-      background: var(--navy); color: #ffffff; font-weight: 700; padding: 12px;
+      background: linear-gradient(135deg, var(--navy-900), #1e3a8a);
+      color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 12px 16px;
       border-radius: 10px; margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
     }
+    .download-bar-btn:hover { opacity: 0.95; }
+
     .chart-img {
-      width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; background: #fff;
+      width: 100%; border-radius: 10px; border: 1px solid #e2e8f0; display: block; background: #fff;
     }
     .coords-list {
-      margin: 10px 0 0 18px; padding: 0; font-size: 13px; line-height: 1.75; color: #1e293b;
+      margin: 10px 0 0 18px; padding: 0; font-size: 13px; line-height: 1.8; color: #1e293b;
+    }
+    .material-banner {
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669;
+      color: #065f46; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      margin-bottom: 12px;
     }
     .msg { margin-top: 10px; font-size: 13px; font-weight: 600; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1 id="t_title">AI-Based Pothole Detection and Severity Mapping for Smart Cities</h1>
-      <p id="t_subtitle">Route Validation • Google Maps Route &amp; Distance • Severity Pie &amp; Safety Analytics • Complaint Section</p>
+    <div class="brand-wrap">
+      <div class="brand-icon">AI</div>
+      <div>
+        <h1 id="t_title">AI-Based Pothole Detection and Severity Mapping for Smart Cities</h1>
+        <p id="t_subtitle">Monocular 3D Road Profiling • Google Maps Telemetry • 55 km/h Corridor Risk • Municipal Audit Portal</p>
+      </div>
     </div>
     <div class="controls">
       <select id="langSelect" onchange="applyLang()">
@@ -117,32 +304,33 @@
   </header>
 
   <div class="container">
+    <!-- DUAL AUTHENTICATION PORTAL -->
     <div id="authSection">
       <div class="auth-grid">
-        <div class="card">
-          <h2 id="t_user_login">User Login</h2>
-          <p class="msg" style="color:var(--muted)">Inspector / Citizen access (Demo: <code>user</code> / <code>user123</code>)</p>
+        <div class="card user-auth-card">
+          <h2 id="t_user_login">Field Inspector / Citizen Login</h2>
+          <p class="msg" style="color:var(--muted); margin-top:0;">Demo credentials: <code class="mono">user</code> / <code class="mono">user123</code></p>
           <div class="field"><label>Username</label><input id="user_username" placeholder="user" /></div>
           <div class="field"><label>Password</label><input id="user_password" type="password" placeholder="••••••" /></div>
-          <button class="primary" onclick="doLogin('user')" id="t_user_btn">Sign in as User</button>
+          <button class="primary" style="width:100%;" onclick="doLogin('user')" id="t_user_btn">Sign in as User</button>
           <div id="user_auth_msg" class="msg"></div>
 
-          <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
-          <h3>New User Sign-Up</h3>
+          <hr style="margin:20px 0; border:none; border-top:1px solid #e2e8f0;" />
+          <h3 style="margin:0 0 10px; font-size:15px;">Register New Inspector Account</h3>
           <div class="row">
             <input id="signup_user" placeholder="Choose username" />
             <input id="signup_pass" type="password" placeholder="Choose password" />
           </div>
-          <button class="secondary" style="margin-top:10px" onclick="doSignup()">Create User Account</button>
+          <button class="secondary" style="margin-top:10px; width:100%;" onclick="doSignup()">Create User Account</button>
           <div id="signup_msg" class="msg"></div>
         </div>
 
         <div class="card admin-card">
-          <h2 id="t_admin_login">Admin Login</h2>
-          <p class="msg" style="color:var(--muted)">Municipal Authority access (Demo: <code>admin</code> / <code>pwd</code>)</p>
+          <h2 id="t_admin_login">Municipal Authority (Admin) Login</h2>
+          <p class="msg" style="color:var(--muted); margin-top:0;">Demo credentials: <code class="mono">admin</code> / <code class="mono">pwd</code></p>
           <div class="field"><label>Admin Username</label><input id="admin_username" placeholder="admin" /></div>
           <div class="field"><label>Admin Password</label><input id="admin_password" type="password" placeholder="••••••" /></div>
-          <button class="admin-btn" onclick="doLogin('admin')" id="t_admin_btn">Sign in as Admin</button>
+          <button class="admin-btn" style="width:100%;" onclick="doLogin('admin')" id="t_admin_btn">Sign in as Admin</button>
           <div id="admin_auth_msg" class="msg"></div>
         </div>
       </div>
@@ -155,9 +343,9 @@
           <div class="val" id="k_total">0</div>
           <div class="lbl">Detected Potholes</div>
         </div>
-        <div class="kpi-card-left">
+        <div class="kpi-card-left hazard">
           <div class="val" id="k_sev150">0</div>
-          <div class="lbl">Severe in 150m (55 km/h)</div>
+          <div class="lbl">Severe in 150m (55 km/h Corridor)</div>
         </div>
       </div>
 
@@ -169,6 +357,7 @@
         <button type="button" id="uOpt_complaints" class="opt-btn" onclick="showUserSection('complaints')">Complaint Section</button>
       </div>
 
+      <!-- 1. 3D VIDEO AUDIT & PLAYER -->
       <div id="uSec_audit" class="card">
         <h2>Video Inspection &amp; 3D Profiling Studio</h2>
         <div class="row">
@@ -194,7 +383,7 @@
         <div id="audit_status" class="msg"></div>
 
         <div id="video_result_wrap" class="hidden">
-          <h3 style="margin:16px 0 6px;">Annotated Output Video (Playable &amp; Downloadable)</h3>
+          <h3 style="margin:18px 0 6px; font-size:16px;">Annotated Output Video (Playable &amp; Downloadable)</h3>
           <div class="video-box">
             <div class="video-box-tag">Processed Smart City Hazard Overlay</div>
             <video id="audit_video" controls></video>
@@ -203,11 +392,12 @@
         </div>
       </div>
 
+      <!-- 2. POTHOLE TABLE & CSV EXPORT -->
       <div id="uSec_csv" class="card hidden">
         <h2>Municipal CSV &amp; Civic Hub — Pothole Table &amp; CSV Export</h2>
-        <div id="material_summary" class="msg" style="color:#0f766e; margin-bottom:10px;"></div>
-        <a id="csv_download_link" class="download-bar-btn" style="max-width:340px;margin-bottom:12px;" href="/outputs/municipal_work_order.csv" download="municipal_work_order.csv">Download Certified PWD Work Order (.csv)</a>
-        <div style="overflow-x:auto">
+        <div id="material_summary" class="material-banner">Run an audit to calculate cold-mix repair quantities.</div>
+        <a id="csv_download_link" class="download-bar-btn" style="max-width:340px;margin-bottom:14px;" href="/outputs/municipal_work_order.csv" download="municipal_work_order.csv">Download Certified PWD Work Order (.csv)</a>
+        <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:10px;">
           <table>
             <thead><tr id="records_head"></tr></thead>
             <tbody id="records_body"></tbody>
@@ -215,26 +405,28 @@
         </div>
       </div>
 
+      <!-- 3. GOOGLE MAPS ROUTE VIEW -->
       <div id="uSec_map" class="card hidden">
         <h2>Map, Pie &amp; Safety Analytics — Google Maps Route View</h2>
-        <div id="u_map_intel" style="margin-bottom:12px; font-size:13.5px; line-height:1.6;"></div>
-        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:14px;">
+        <div id="u_map_intel" style="margin-bottom:12px; font-size:13.5px; line-height:1.65;"></div>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:14px;">
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:13px;">
             <div><strong>Google Maps Route:</strong> <span id="u_map_route_lbl">Not Entered Yet</span></div>
-            <div><strong>Recorded Route Distance:</strong> <span id="u_map_dist_lbl">2.50 km</span></div>
-            <div><strong>Detected Pothole Pins:</strong> <span id="u_map_pins_lbl">0</span></div>
+            <div><strong>Recorded Route Distance:</strong> <span id="u_map_dist_lbl" class="mono">2.50 km</span></div>
+            <div><strong>Detected Pothole Pins:</strong> <span id="u_map_pins_lbl" class="mono">0</span></div>
           </div>
-          <iframe id="u_gmaps_frame" width="100%" height="380" style="border:1px solid #cbd5e1;border-radius:8px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
+          <iframe id="u_gmaps_frame" width="100%" height="390" style="border:1px solid #cbd5e1;border-radius:10px;background:#fff;" loading="lazy" src="https://maps.google.com/maps?q=Bengaluru&t=&z=13&ie=UTF8&iwloc=&output=embed"></iframe>
           <div id="u_mapped_coords_box" style="margin-top:12px;"></div>
         </div>
       </div>
 
+      <!-- 4. SEVERITY PIE & ROAD GRAPHS -->
       <div id="uSec_pie" class="card hidden">
         <h2>Severity Pie Chart, 55 km/h Corridor Risk &amp; Dimension Graphs</h2>
         <img id="u_analytics_chart_img" class="chart-img" src="/outputs/road_safety_analytics.png" alt="Severity Pie & Road Graphs" />
       </div>
 
-      <!-- USER COMPLAINT SECTION: ONLY THE REQUESTED FORM CONTROLS -->
+      <!-- 5. USER COMPLAINT SECTION (STRICTLY THE REQUESTED FIELDS) -->
       <div id="uSec_complaints" class="card hidden">
         <h2>Complaint Section — Raised Route Files</h2>
         <div class="row">
@@ -248,7 +440,7 @@
       </div>
     </div>
 
-    <!-- ADMIN DASHBOARD (COMMAND CENTER + RAISED ROUTE COMPLAINTS INSPECTION) -->
+    <!-- ADMIN DASHBOARD (COMMAND CENTER + RAISED ROUTE FILES INSPECTION) -->
     <div id="adminPortalSection" class="hidden">
       <div class="card admin-card">
         <h2>Admin Command &amp; Contractor Accountability Dashboard</h2>
@@ -283,8 +475,8 @@
 
         <div id="admin_complaints_list"></div>
 
-        <hr style="margin:20px 0; border:none; border-top:1px solid #fed7aa;" />
-        <h3>Complaint Section — Raised Route Files</h3>
+        <hr style="margin:22px 0; border:none; border-top:1px solid #fed7aa;" />
+        <h3 style="margin:0 0 10px; font-size:16px;">Complaint Section — Raised Route Files</h3>
         <div id="adm_raised_files_summary" style="margin-bottom:10px; font-size:13.5px;"></div>
         <div class="row" style="align-items:end; margin-bottom:14px;">
           <div class="field" style="margin-bottom:0;">
@@ -297,9 +489,9 @@
         </div>
         <div id="admInspectedComplaintBox" class="hidden" style="margin-bottom:16px;"></div>
 
-        <hr style="margin:20px 0; border:none; border-top:1px solid #fed7aa;" />
-        <h3>Registered Portal Accounts</h3>
-        <div style="overflow-x:auto">
+        <hr style="margin:22px 0; border:none; border-top:1px solid #fed7aa;" />
+        <h3 style="margin:0 0 10px; font-size:16px;">Registered Portal Accounts</h3>
+        <div style="overflow-x:auto; background:#fff; border:1px solid #fed7aa; border-radius:10px;">
           <table>
             <thead><tr><th>Username</th><th>Role</th><th>Name</th></tr></thead>
             <tbody id="admin_users_body"></tbody>
@@ -313,9 +505,9 @@
 const I18N = {
   en: {
     title: "AI-Based Pothole Detection and Severity Mapping for Smart Cities",
-    sub: "Route Validation • Google Maps Route & Distance • Severity Pie & Safety Analytics • Complaint Section",
-    userLogin: "User Login",
-    adminLogin: "Admin Login",
+    sub: "Monocular 3D Road Profiling • Google Maps Telemetry • 55 km/h Corridor Risk • Municipal Audit Portal",
+    userLogin: "Field Inspector / Citizen Login",
+    adminLogin: "Municipal Authority (Admin) Login",
     userBtn: "Sign in as User",
     adminBtn: "Sign in as Admin",
   },
@@ -448,6 +640,13 @@ async function checkSession() {
   }
 }
 
+function formatCell(col, val) {
+  if (col === "Severity" && val) {
+    return `<span class="sev-pill sev-${val}">${val}</span>`;
+  }
+  return val ?? "";
+}
+
 function renderAuditData(d) {
   if (!d) return;
   document.getElementById("k_total").textContent = d.total_potholes || 0;
@@ -455,7 +654,7 @@ function renderAuditData(d) {
 
   const mat = d.material || { volume_m3: 0, coldmix_kg: 0, bags_25kg: 0 };
   document.getElementById("material_summary").textContent =
-    `Estimated Cold-Mix Material: ${mat.bags_25kg} bags (25 kg) | ${mat.coldmix_kg} kg | ${mat.volume_m3} m³ (incl. 15% compaction)`;
+    `Estimated Cold-Mix Repair Requirement: ${mat.bags_25kg} bags (25 kg) • ${mat.coldmix_kg} kg • ${mat.volume_m3} m³ (incl. 15% compaction factor)`;
 
   if (d.video_url) {
     const wrap = document.getElementById("video_result_wrap");
@@ -473,7 +672,7 @@ function renderAuditData(d) {
   const recs = d.records || [];
   document.getElementById("records_head").innerHTML = COLS.map(c => `<th>${c}</th>`).join("");
   document.getElementById("records_body").innerHTML = recs.length
-    ? recs.map(r => `<tr>${COLS.map(c => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")
+    ? recs.map(r => `<tr>${COLS.map(c => `<td>${formatCell(c, r[c])}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="${COLS.length}">No pothole records yet.</td></tr>`;
 
   const routeName = d.route_name || "Not Entered Yet";
@@ -499,7 +698,7 @@ function renderAuditData(d) {
   const coordsBox = document.getElementById("u_mapped_coords_box");
   if (recs.length) {
     const items = recs.map(r =>
-      `<li><strong>Pothole #${r["ID"]}</strong> — ${r["Severity"]} (Score: ${r["Severity Score"]}/100, Depth: ${r["Depth (cm)"]} cm) @ <code>(${r["Latitude"]}, ${r["Longitude"]})</code></li>`
+      `<li><strong>Pothole #${r["ID"]}</strong> — ${r["Severity"]} (Score: ${r["Severity Score"]}/100, Depth: ${r["Depth (cm)"]} cm) @ <code class="mono">(${r["Latitude"]}, ${r["Longitude"]})</code></li>`
     ).join("");
     coordsBox.innerHTML = `<strong>Mapped Pothole Coordinates Along Route:</strong><ul class="coords-list">${items}</ul>`;
   } else {
@@ -573,15 +772,15 @@ function renderComplaintDetailsHtml(c) {
     : `<div style="color:#15803d;font-weight:700;margin:8px 0;">✅ Speed Corridor Safe: Severe potholes in 150m range (${sev150}) are within safe municipal thresholds.</div>`;
 
   const tableRows = recs.length
-    ? recs.map(r => `<tr>${COLS.map(col => `<td>${r[col] ?? ""}</td>`).join("")}</tr>`).join("")
+    ? recs.map(r => `<tr>${COLS.map(col => `<td>${formatCell(col, r[col])}</td>`).join("")}</tr>`).join("")
     : `<tr><td colspan="${COLS.length}">No saved pothole records.</td></tr>`;
 
   return `
-    <div style="border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; padding:16px;">
-      <h3>📁 Raised Complaint Details — ${c.route_name}</h3>
+    <div style="border:1px solid #cbd5e1; border-radius:12px; background:#ffffff; padding:18px;">
+      <h3 style="margin-top:0;">📁 Raised Complaint Details — ${c.route_name}</h3>
       <ul style="font-size:13.5px; line-height:1.7;">
-        <li><strong>Route Name:</strong> ${c.route_name} | <strong>Route Distance:</strong> ${Number(c.route_distance_km || 0).toFixed(2)} km | <strong>Raised At:</strong> <code>${c.raised_at || ""}</code></li>
-        <li><strong>Saved Route Folder:</strong> <code>${c.saved_folder || ("complaints/" + c.slug)}</code></li>
+        <li><strong>Route Name:</strong> ${c.route_name} | <strong>Route Distance:</strong> ${Number(c.route_distance_km || 0).toFixed(2)} km | <strong>Raised At:</strong> <code class="mono">${c.raised_at || ""}</code></li>
+        <li><strong>Saved Route Folder:</strong> <code class="mono">${c.saved_folder || ("complaints/" + c.slug)}</code></li>
         <li><strong>Included Sections:</strong>
           <ol style="margin:4px 0 4px 18px;">
             <li><strong>Video Inspection Studio</strong> <em>(3D Video Audit &amp; Player, Route &amp; Distance Prompt)</em></li>
@@ -602,8 +801,8 @@ function renderComplaintDetailsHtml(c) {
       ${riskBanner}
 
       <div style="margin-top:14px;">
-        <div class="video-box-tag">Saved Pothole Table for Selected Route</div>
-        <div style="overflow-x:auto">
+        <div class="video-box-tag light">Saved Pothole Table for Selected Route</div>
+        <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:10px;">
           <table>
             <thead><tr>${COLS.map(col => `<th>${col}</th>`).join("")}</tr></thead>
             <tbody>${tableRows}</tbody>
@@ -613,19 +812,19 @@ function renderComplaintDetailsHtml(c) {
 
       ${c.chart_url ? `
       <div style="margin-top:16px;">
-        <div class="video-box-tag">Saved Severity Pie &amp; Road Analytics Chart</div>
+        <div class="video-box-tag light">Saved Severity Pie &amp; Road Analytics Chart</div>
         <img class="chart-img" src="${c.chart_url}" alt="Saved Severity Pie & Road Analytics Chart" />
       </div>` : ""}
 
       <div style="margin-top:16px;">
-        <div class="video-box-tag">Saved CSV Work Order File</div>
+        <div class="video-box-tag light">Saved CSV Work Order File</div>
         <div><a href="${c.csv_url}" download="${c.csv_filename || (c.slug + '_work_order.csv')}">${c.csv_filename || (c.slug + '_work_order.csv')}</a></div>
       </div>
 
       ${c.video_url ? `
       <div style="margin-top:16px;">
-        <div class="video-box-tag">Saved Annotated Video</div>
-        <video controls src="${c.video_url}"></video>
+        <div class="video-box-tag light">Saved Annotated Video</div>
+        <div class="video-box"><video controls src="${c.video_url}"></video></div>
       </div>` : ""}
     </div>
   `;
@@ -656,12 +855,12 @@ function renderAdminTicketCard(c) {
     <div class="card" style="margin-bottom:12px">
       <strong>${c.route_name}</strong> — <span class="badge">${c.ward || "General Ward"}</span>
       <span class="badge">${c.status}</span> ${dlpBadge} ${proofBadge}
-      <div>Distance: <strong>${c.route_distance_km} km</strong> | Records: <strong>${c.record_count}</strong> | Severe: <strong>${c.severe_count ?? 0}</strong> | Cold-Mix: <strong>${bags} bags</strong></div>
-      <div>Contractor: <code>${c.contractor || "Unassigned"}</code> | Raised by: <code>${c.raised_by}</code> | At: <code>${c.raised_at || ""}</code></div>
+      <div style="margin-top:6px;">Distance: <strong>${c.route_distance_km} km</strong> | Records: <strong>${c.record_count}</strong> | Severe: <strong>${c.severe_count ?? 0}</strong> | Cold-Mix: <strong>${bags} bags</strong></div>
+      <div>Contractor: <code class="mono">${c.contractor || "Unassigned"}</code> | Raised by: <code class="mono">${c.raised_by}</code> | At: <code class="mono">${c.raised_at || ""}</code></div>
       ${c.notes ? `<div style="margin-top:4px">Notes: ${c.notes}</div>` : ""}
       ${c.admin_remark ? `<div style="margin-top:4px">Admin Remark: ${c.admin_remark}</div>` : ""}
       ${proof && proof.proof_image_url ? `<div style="margin-top:8px"><img src="${proof.proof_image_url}" alt="After Proof" style="max-width:320px;border-radius:8px;border:1px solid #cbd5e1" /></div>` : ""}
-      <div style="margin-top:8px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <div style="margin-top:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
         <a href="${c.csv_url}" download>Download CSV</a>
         <label style="font-size:12px">After-Repair Photo/Video: <input type="file" id="proof_adm_${c.slug}" accept="image/*,video/*" /></label>
         <button class="secondary" onclick="uploadProof('${c.slug}')">Verify After Proof</button>
@@ -744,7 +943,7 @@ async function loadComplaints() {
       }
 
       document.getElementById("admin_users_body").innerHTML = (data.users || [])
-        .map(u => `<tr><td><code>${u.username}</code></td><td>${u.role}</td><td>${u.name}</td></tr>`)
+        .map(u => `<tr><td><code class="mono">${u.username}</code></td><td>${u.role}</td><td>${u.name}</td></tr>`)
         .join("");
     }
   } catch (err) {
